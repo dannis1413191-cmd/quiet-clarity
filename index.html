@@ -738,7 +738,7 @@
       <div class="brand">
         <div class="brand-mark">靜</div>
         <div>
-          <div class="brand-title">靜 觀 引 導 儀 <span style="font-size:11px;letter-spacing:0.15em;color:var(--text-muted);">v2.2</span></div>
+          <div class="brand-title">靜 觀 引 導 儀 <span style="font-size:11px;letter-spacing:0.15em;color:var(--text-muted);">v2.3</span></div>
           <div class="brand-sub mono" id="editionSubtitle">QUIET CLARITY · PREDICTIVE CODING · 100% OFFLINE</div>
         </div>
       </div>
@@ -894,10 +894,13 @@
 
           <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" id="opt-chime-sound" checked style="accent-color:var(--accent);" /> 切換柔音磬聲（日間 5s 漸強喚醒）
+              <input type="checkbox" id="opt-tts-voice" checked style="accent-color:var(--accent);" /> 全程語音引導（放下手機閉眼聽）
             </label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" id="opt-tts-voice" style="accent-color:var(--accent);" /> 無 MP3 時啟用本機語音朗讀
+              <input type="checkbox" id="opt-breath-tone" checked style="accent-color:var(--accent);" /> 呼吸吸／吐柔音同步提示
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="opt-chime-sound" checked style="accent-color:var(--accent);" /> 階段柔音磬聲（日間 5s 漸強喚醒）
             </label>
             <label style="display:inline-flex;align-items:center;gap:5px;">
               夜間自動淡出：
@@ -1283,7 +1286,9 @@
       localAudioBound: false,
       previewPlaying: false,
       nightFadeTimeout: null,
-      night45Timer: null
+      night45Timer: null,
+      voiceTimers: [],
+      lastBreathSubPhase: ''
     };
 
     function k(name) {
@@ -1768,15 +1773,91 @@
       });
     }
 
-    function speakSoftly(text) {
-      if (state.spotifyCoexist) return;
+    function pickBestZhVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => /zh[-_]TW/i.test(v.lang) && /Google|Hsiao|Yating|Hanhan|Mei-Jia/i.test(v.name))
+        || voices.find(v => /zh[-_]TW/i.test(v.lang))
+        || voices.find(v => /^zh/i.test(v.lang))
+        || null;
+    }
+
+    function clearVoiceQueue() {
+      state.voiceTimers.forEach(id => clearTimeout(id));
+      state.voiceTimers = [];
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakSoftly(text, opts = {}) {
+      if (state.spotifyCoexist || !('speechSynthesis' in window)) return;
+      const ttsOn = document.getElementById('opt-tts-voice') && document.getElementById('opt-tts-voice').checked;
+      if (!opts.force && (!ttsOn || state.localAudioEl)) return;
       try {
-        window.speechSynthesis.cancel();
+        if (opts.cancelPrev !== false) window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'zh-TW'; u.rate = 0.78; u.pitch = 0.92;
+        const v = pickBestZhVoice();
+        if (v) u.voice = v;
+        u.lang = 'zh-TW';
+        const speedMul = Number(document.getElementById('voice-speed').value) / 100;
+        u.rate = Math.min(1.25, Math.max(0.60, (opts.rate || 0.78) * speedMul));
+        u.pitch = opts.pitch || 0.93;
         u.volume = Number(document.getElementById('voice-vol').value) / 100;
         window.speechSynthesis.speak(u);
       } catch (e) {}
+    }
+
+    function scheduleVoiceSequence(steps) {
+      clearVoiceQueue();
+      steps.forEach(step => {
+        const id = setTimeout(() => {
+          if (!state.running && !step.allowStopped) return;
+          if (step.html) {
+            document.getElementById('live-teleprompter').innerHTML = step.html;
+          }
+          if (step.say) {
+            speakSoftly(step.say, { rate: step.rate, pitch: step.pitch, cancelPrev: true });
+          }
+        }, Math.max(0, Math.round(step.delayMs || 0)));
+        state.voiceTimers.push(id);
+      });
+    }
+
+    function playBreathTone(kind) {
+      if (state.spotifyCoexist) return;
+      const on = document.getElementById('opt-breath-tone') && document.getElementById('opt-breath-tone').checked;
+      if (!on || state.lastPhaseIdx >= 2) return; // Phase C/D stays quiet for rehearsal/sleep
+      const ctx = ensureAudioEngine();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      if (kind === 'inhale') {
+        osc.frequency.setValueAtTime(196, now);
+        osc.frequency.exponentialRampToValueAtTime(247, now + 0.9);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.028, now + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+        osc.start(now); osc.stop(now + 1.15);
+      } else if (kind === 'topup') {
+        osc.frequency.setValueAtTime(247, now);
+        osc.frequency.exponentialRampToValueAtTime(294, now + 0.4);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.022, now + 0.15);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+        osc.start(now); osc.stop(now + 0.55);
+      } else {
+        osc.frequency.setValueAtTime(247, now);
+        osc.frequency.exponentialRampToValueAtTime(174, now + 1.3);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.024, now + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+        osc.start(now); osc.stop(now + 1.55);
+      }
+      osc.connect(g);
+      g.connect(state.masterGain);
     }
 
     // ==================== 0.1Hz BREATHING ORB & 4-PHASE TIMER ====================
@@ -1890,7 +1971,8 @@
       cancelAnimationFrame(state.breathRaf);
       applyLiveAudioGains(false);
       if (state.localAudioEl) try { state.localAudioEl.pause(); } catch (e) {}
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearVoiceQueue();
+      state.lastBreathSubPhase = '';
       document.getElementById('btn-start-session').disabled = state.gateLocked;
       document.getElementById('btn-pause-session').disabled = true;
     }
@@ -1909,6 +1991,7 @@
       document.getElementById('breath-cycle-badge').textContent = '已完成 0 循環';
       document.getElementById('live-teleprompter').innerHTML =
         '<strong style="color:var(--danger);">🛑 已啟動緊急接地退出：</strong><br>1. 立刻睜眼看明亮處，雙腳用力踩實地板。<br>2. 雙手觸碰冰涼桌面或冷水洗臉，報出眼前三樣物品顏色。<br>3. 若持續數十分鐘解離失真、恐慌或暈眩未退，請停止練習並聯絡專業醫療人員。';
+      speakSoftly('已啟動緊急接地退出。請立刻睜開眼睛，雙腳用力踩實地板，說出眼前三樣物品的顏色。', { rate: 0.96, pitch: 1.02 });
     }
 
     function startBreathAnimation() {
@@ -1927,31 +2010,36 @@
         }
 
         const isSigh = useSigh && cycIdx < 3;
-        let scale = 0.86, label = '', secText = '';
+        let scale = 0.86, label = '', secText = '', subKind = '';
         if (isSigh) {
           if (pos < 2.2) {
             const p = pos / 2.2;
             scale = 0.86 + 0.34 * (0.5 - 0.5 * Math.cos(Math.PI * p));
-            label = '生理嘆息・吸'; secText = (2.2 - pos).toFixed(1) + 's';
+            label = '生理嘆息・吸'; secText = (2.2 - pos).toFixed(1) + 's'; subKind = 'inhale';
           } else if (pos < 3.2) {
             const p = (pos - 2.2) / 1.0;
             scale = 1.20 + 0.12 * (0.5 - 0.5 * Math.cos(Math.PI * p));
-            label = '補吸一口'; secText = (3.2 - pos).toFixed(1) + 's';
+            label = '補吸一口'; secText = (3.2 - pos).toFixed(1) + 's'; subKind = 'topup';
           } else {
             const p = (pos - 3.2) / 6.8;
             scale = 1.32 - 0.46 * (0.5 - 0.5 * Math.cos(Math.PI * p));
-            label = '經口緩慢長吐'; secText = Math.ceil(10.0 - pos) + 's';
+            label = '經口緩慢長吐'; secText = Math.ceil(10.0 - pos) + 's'; subKind = 'exhale';
           }
         } else {
           if (pos < 4.0) {
             const p = pos / 4.0;
             scale = 0.86 + 0.44 * (0.5 - 0.5 * Math.cos(Math.PI * p));
-            label = '鼻輕吸氣'; secText = Math.ceil(4.0 - pos) + 's';
+            label = '鼻輕吸氣'; secText = Math.ceil(4.0 - pos) + 's'; subKind = 'inhale';
           } else {
             const p = (pos - 4.0) / 6.0;
             scale = 1.30 - 0.44 * (0.5 - 0.5 * Math.cos(Math.PI * p));
-            label = '平緩長吐'; secText = Math.ceil(10.0 - pos) + 's';
+            label = '平緩長吐'; secText = Math.ceil(10.0 - pos) + 's'; subKind = 'exhale';
           }
+        }
+        const subKey = `${cycIdx}_${subKind}`;
+        if (subKey !== state.lastBreathSubPhase) {
+          state.lastBreathSubPhase = subKey;
+          playBreathTone(subKind);
         }
         document.getElementById('orb-wave').style.transform = `scale(${scale.toFixed(3)})`;
         document.getElementById('orb-phase-label').textContent = label;
@@ -2002,8 +2090,121 @@
       }
 
       document.getElementById('live-teleprompter').innerHTML = getScriptForPhase(idx);
-      if (!state.localAudioEl && document.getElementById('opt-tts-voice').checked && 'speechSynthesis' in window) {
-        speakSoftly(document.getElementById('live-teleprompter').innerText);
+      runHandsFreePhaseVoice(idx);
+    }
+
+    function runHandsFreePhaseVoice(idx) {
+      const [a, b, c, d] = getPhaseSplit();
+      const isNight = state.mode === 'night';
+      const p = state.pathway;
+
+      if (idx === 0) {
+        const useSigh = document.getElementById('opt-sigh-warmup').checked;
+        const cue = p === 'C'
+          ? '請把雙腳踩實地板，保持開眼微焦定點，感受身體安穩接地。'
+          : (p === 'B' ? '坐姿自然挺直，完全不需要強求任何畫面，只感受椅背與呼吸節奏。' : '請安心把手機放下，輕鬆合上雙眼。');
+        const breathIntro = useSigh
+          ? '先跟著柔和的提示音，做三次生理嘆息：鼻吸氣、再補吸一口，然後經口緩慢長吐。'
+          : '跟著柔和的上升與下降提示音，輕柔鼻吸氣四秒，平緩長吐氣六秒，不憋氣、不猛吸。';
+        const warnLine = state.yellowWarnings.length ? `提醒：${state.yellowWarnings[0]}` : '';
+        const steps = [
+          { delayMs: 250, say: `${cue}${breathIntro}${warnLine}`, rate: isNight ? 0.74 : 0.80 },
+          {
+            delayMs: Math.min(Math.max(9000, a * 450), Math.max(1000, a * 1000 - 4000)),
+            say: '現在，負責打分數的監考官暫時下班。就算腦袋飄過雜念或懷疑，都只是提醒你再長吐一口氣的訊號。任何緊急聲響出現時，你隨時都會立刻恢復全面清醒。',
+            rate: isNight ? 0.72 : 0.78
+          }
+        ];
+        scheduleVoiceSequence(steps);
+        return;
+      }
+
+      if (idx === 1) {
+        const lines = isNight
+          ? [
+              '10，頭顱的重量完全交給枕頭，額頭與眼周鬆開。',
+              '9，牙齒微鬆兩毫米，雙肩順著重力沉進床墊。',
+              '8，雙手與十根手指變得溫熱厚實。',
+              '7，胸口與腹部自然放緩，吐氣帶走白天的緊繃。',
+              '6，背部與腰臀完全被床鋪平穩承托。',
+              '5，雙腿與腳底沉實安穩。',
+              '4，外在的聲音退到遠處成為安全背景。',
+              '3，時間感變寬變慢，沒有任何需要趕路的地方。',
+              '2，整個人停泊在溫暖安全的夜色裡。',
+              '1，深沉、平靜、安全的休息。'
+            ]
+          : [
+              '5，隨著長吐氣，雙肩往下沉兩公釐，感受穩固支撐。',
+              '4，還沒輪到現在處理的雜事，收進桌角外的暫存托盤。',
+              '3，呼吸平穩順暢，額頭與眉心微涼舒展。',
+              '2，注意力慢慢聚攏到待會即將展開的第一小步。',
+              '1，安靜、清明、準備就緒。'
+            ];
+        const gapMs = Math.max(1200, Math.floor((b * 1000 - 1500) / lines.length));
+        const steps = lines.map((line, i) => ({
+          delayMs: 300 + i * gapMs,
+          say: line,
+          rate: isNight ? 0.70 : 0.78,
+          html: `<strong>【階段 B｜${isNight ? '10→1 夜間慢速沉降' : '5→1 清醒收斂下行'}】</strong><br>「${escapeHtml(line)}」`
+        }));
+        scheduleVoiceSequence(steps);
+        return;
+      }
+
+      if (idx === 2) {
+        if (isNight) {
+          scheduleVoiceSequence([
+            { delayMs: 400, say: state.nightCfg.calmText, rate: 0.70, pitch: 0.90 }
+          ]);
+          return;
+        }
+        const scriptTxt = document.getElementById('stage-script-editor').value.trim();
+        if (state.weekStage === 'W3_4') {
+          scheduleVoiceSequence([
+            { delayMs: 400, say: '現在進入半引導純靜音留白視窗。請在心裡自主彩排三遍你的過程計畫，時間到時會有柔和鐘聲帶你回來。', rate: 0.78 }
+          ]);
+        } else if (state.weekStage === 'W5') {
+          scheduleVoiceSequence([
+            { delayMs: 400, say: '進入全自主預演，請自行默念核心線索並彩排三遍。', rate: 0.80 }
+          ]);
+        } else {
+          const roundGap = Math.max(6000, Math.floor((c * 1000) / 3));
+          scheduleVoiceSequence([
+            { delayMs: 400, say: `第一遍過程彩排：${scriptTxt}`, rate: 0.78 },
+            { delayMs: roundGap, say: '第二遍，同樣的步驟與身體節奏再次順暢流過：線索出現，吐氣下沉，十秒內展開第一步。', rate: 0.78 },
+            { delayMs: roundGap * 2, say: '第三遍，讓身體肌肉記住這份順滑的低摩擦切換感，平穩推進。', rate: 0.78 }
+          ]);
+        }
+        return;
+      }
+
+      // idx === 3
+      if (isNight) {
+        scheduleVoiceSequence([
+          {
+            delayMs: 400,
+            say: '未來這十四個夜晚，每當關燈碰到枕頭吐氣三次，這份安全沉靜感就會自然展開；遇到緊急聲響仍會立刻清醒。現在不需要數數喚醒，讓呼吸越來越輕，安心睡去。',
+            rate: 0.68,
+            pitch: 0.88
+          }
+        ]);
+      } else {
+        const wakeLines = [
+          '1，輕輕動動手指與腳趾，感受雙腳踩實地板。',
+          '2，深深吸進一口清涼空氣，背脊自然拉直充滿活力。',
+          '3，胸口與頭腦感到清晰、穩定而警覺。',
+          '4，眼皮輕快明亮，準備睜開眼睛。',
+          '5，睜開眼睛！環顧房間說出一個眼前物品的顏色，確認完全清醒後，立刻展開第一步！'
+        ];
+        const gapMs = Math.max(1200, Math.floor((d * 1000 - 1500) / wakeLines.length));
+        const steps = wakeLines.map((line, i) => ({
+          delayMs: 600 + i * gapMs,
+          say: line,
+          rate: 0.90 + i * 0.02,
+          pitch: 0.98 + i * 0.02,
+          html: `<strong>【階段 D｜強制 1→5 清醒喚醒】</strong><br>「${escapeHtml(line)}」`
+        }));
+        scheduleVoiceSequence(steps);
       }
     }
 
