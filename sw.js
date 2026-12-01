@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quiet-clarity-v24-nf';
+﻿const CACHE_NAME = 'quiet-clarity-v25-nf';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {

@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <title>靜觀引導儀 v2.4｜實證自我催眠與專注助眠</title>
+  <title>靜觀引導儀 v2.5｜實證自我催眠與專注助眠</title>
   <style>
     :root {
       /* ☀️ 日間專注模式（KŌRA 畫廊石灰紙張 × 黑墨建築細線） */
@@ -738,7 +738,7 @@
       <div class="brand">
         <div class="brand-mark">靜</div>
         <div>
-          <div class="brand-title">靜 觀 引 導 儀 <span style="font-size:11px;letter-spacing:0.15em;color:var(--text-muted);">v2.4</span></div>
+          <div class="brand-title">靜 觀 引 導 儀 <span style="font-size:11px;letter-spacing:0.15em;color:var(--text-muted);">v2.5</span></div>
           <div class="brand-sub mono" id="editionSubtitle">QUIET CLARITY · PREDICTIVE CODING · 100% OFFLINE</div>
         </div>
       </div>
@@ -879,21 +879,30 @@
 
           <div class="slider-row">
             <div class="slider-head">
-              <span>人聲無損語速微調（preservesPitch）</span>
-              <span class="mono" id="voice-speed-val">1.00x</span>
+              <span>人聲無損語速微調（最慢 0.55x｜preservesPitch）</span>
+              <span class="mono" id="voice-speed-val">0.85x</span>
             </div>
-            <input type="range" id="voice-speed" min="80" max="115" value="100" oninput="onVoiceSpeedChange(this.value)" />
+            <input type="range" id="voice-speed" min="55" max="115" value="85" oninput="onVoiceSpeedChange(this.value)" />
           </div>
 
-          <!-- Local MP3 Slot with Studio 3-Band EQ -->
+          <!-- Voice Source Selector + Studio 3-Band EQ -->
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+            <select id="voice-source-select" class="field-select" style="flex:1; font-size:12.5px;" onchange="onVoiceSourceChange()">
+              <option value="fish_tw_female" selected>Fish Audio｜台灣溫柔女聲（0.7x 原生慢速高解析）</option>
+              <option value="tts">系統語音朗讀（逐句唸出您的自訂腳本）</option>
+              <option value="custom">自選本機 MP3（由下方載入）</option>
+              <option value="off">關閉人聲（僅留暖雨與柔音）</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btn-preview-audio" onclick="togglePreviewAudio()">試聽聲線</button>
+          </div>
+
           <div class="audio-slot">
-            <span class="eq-pill">錄音室 EQ</span>
-            <span id="loaded-audio-name" style="flex:1; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">未掛載本機 MP3（預設柔和磬音）</span>
+            <span class="eq-pill">錄音室 3 段 EQ</span>
+            <span id="loaded-audio-name" style="flex:1; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">已內建 Fish Audio 台灣溫柔女聲</span>
             <label class="btn btn-sm" style="margin:0;">
-              📂 載入音檔
+              📂 自選音檔
               <input type="file" id="local-audio-file" accept="audio/*" style="display:none;" onchange="loadLocalAudioFile(this)" />
             </label>
-            <button type="button" class="btn btn-sm" id="btn-preview-audio" onclick="togglePreviewAudio()" disabled>試聽</button>
             <button type="button" class="btn btn-sm hidden" id="btn-clear-audio" onclick="clearLocalAudio()">清除</button>
           </div>
 
@@ -1289,6 +1298,8 @@
       localAudioUrl: null,
       localAudioEl: null,
       localAudioBound: false,
+      fishAudioEl: null,
+      previewAudioEl: null,
       previewPlaying: false,
       nightFadeTimeout: null,
       night45Timer: null,
@@ -1639,15 +1650,23 @@
         state.voiceGain.gain.setTargetAtTime(vol, state.audioCtx.currentTime, 0.12);
       }
       if (state.localAudioEl && !state.localAudioBound) state.localAudioEl.volume = vol;
+      if (state.previewAudioEl) state.previewAudioEl.volume = vol;
     }
 
     function onVoiceSpeedChange(v) {
       const rate = Number(v) / 100;
       document.getElementById('voice-speed-val').textContent = `${rate.toFixed(2)}x`;
-      if (state.localAudioEl) {
-        state.localAudioEl.preservesPitch = true;
-        state.localAudioEl.playbackRate = rate;
-      }
+      [state.localAudioEl, state.fishAudioEl, state.previewAudioEl].forEach(el => {
+        if (el) {
+          el.preservesPitch = true;
+          el.playbackRate = rate;
+        }
+      });
+    }
+
+    function onVoiceSourceChange() {
+      const src = document.getElementById('voice-source-select').value;
+      if (src === 'off') clearVoiceQueue();
     }
 
     function onBeatVolChange(v) {
@@ -1673,11 +1692,55 @@
     function resetAudioDefaults() {
       document.getElementById('rain-vol').value = 24; onRainVolChange(24);
       document.getElementById('voice-vol').value = 80; onVoiceVolChange(80);
-      document.getElementById('voice-speed').value = 100; onVoiceSpeedChange(100);
+      document.getElementById('voice-speed').value = 85; onVoiceSpeedChange(85);
       document.getElementById('beat-vol').value = 0; onBeatVolChange(0);
       document.getElementById('carrier-freq').value = 174;
       document.getElementById('beat-hz').value = 60;
       onBeatFreqChange();
+    }
+
+    function connectElementToStudioEQ(el) {
+      const ctx = ensureAudioEngine();
+      if (!ctx) {
+        el.volume = Number(document.getElementById('voice-vol').value) / 100;
+        return;
+      }
+      try {
+        const src = ctx.createMediaElementSource(el);
+        const warmLow = ctx.createBiquadFilter();
+        warmLow.type = 'lowshelf'; warmLow.frequency.value = 180; warmLow.gain.value = 1.5;
+        const deEss = ctx.createBiquadFilter();
+        deEss.type = 'peaking'; deEss.frequency.value = 3400; deEss.Q.value = 1.4; deEss.gain.value = -1.5;
+        const airHigh = ctx.createBiquadFilter();
+        airHigh.type = 'highshelf'; airHigh.frequency.value = 8500; airHigh.gain.value = 2.0;
+
+        src.connect(warmLow);
+        warmLow.connect(deEss);
+        deEss.connect(airHigh);
+        airHigh.connect(state.voiceGain);
+      } catch (e) {
+        el.volume = Number(document.getElementById('voice-vol').value) / 100;
+      }
+    }
+
+    function stopFishVoice() {
+      if (state.fishAudioEl) {
+        try { state.fishAudioEl.pause(); state.fishAudioEl.currentTime = 0; } catch (e) {}
+        state.fishAudioEl = null;
+      }
+    }
+
+    function playFishTrack(filename) {
+      if (state.spotifyCoexist) return false;
+      stopFishVoice();
+      const el = new Audio(`./audio/fish_tw_female/${filename}`);
+      el.crossOrigin = 'anonymous';
+      el.preservesPitch = true;
+      el.playbackRate = Number(document.getElementById('voice-speed').value) / 100;
+      state.fishAudioEl = el;
+      connectElementToStudioEQ(el);
+      el.play().catch(() => {});
+      return true;
     }
 
     function loadLocalAudioFile(input) {
@@ -1690,50 +1753,58 @@
       el.playbackRate = Number(document.getElementById('voice-speed').value) / 100;
       state.localAudioEl = el;
       state.localAudioBound = false;
+      document.getElementById('voice-source-select').value = 'custom';
       document.getElementById('loaded-audio-name').textContent = file.name;
-      document.getElementById('btn-preview-audio').disabled = false;
       document.getElementById('btn-clear-audio').classList.remove('hidden');
     }
 
     function bindStudioEQIfNeeded() {
       if (!state.localAudioEl || state.localAudioBound) return;
-      const ctx = ensureAudioEngine();
-      if (!ctx) return;
-      try {
-        const src = ctx.createMediaElementSource(state.localAudioEl);
-        const warmLow = ctx.createBiquadFilter();
-        warmLow.type = 'lowshelf'; warmLow.frequency.value = 180; warmLow.gain.value = 1.5;
-        const deEss = ctx.createBiquadFilter();
-        deEss.type = 'peaking'; deEss.frequency.value = 3400; deEss.Q.value = 1.4; deEss.gain.value = -1.5;
-        const airHigh = ctx.createBiquadFilter();
-        airHigh.type = 'highshelf'; airHigh.frequency.value = 8500; airHigh.gain.value = 2.0;
-
-        src.connect(warmLow);
-        warmLow.connect(deEss);
-        deEss.connect(airHigh);
-        airHigh.connect(state.voiceGain);
-        state.localAudioBound = true;
-      } catch (e) {
-        state.localAudioEl.volume = Number(document.getElementById('voice-vol').value) / 100;
-      }
+      connectElementToStudioEQ(state.localAudioEl);
+      state.localAudioBound = true;
     }
 
     function togglePreviewAudio() {
-      if (!state.localAudioEl) return;
       const btn = document.getElementById('btn-preview-audio');
       if (state.previewPlaying) {
-        state.localAudioEl.pause();
-        state.localAudioEl.currentTime = 0;
+        if (state.previewAudioEl) {
+          try { state.previewAudioEl.pause(); state.previewAudioEl.currentTime = 0; } catch (e) {}
+          state.previewAudioEl = null;
+        }
+        if (state.localAudioEl) { try { state.localAudioEl.pause(); state.localAudioEl.currentTime = 0; } catch (e) {} }
         state.previewPlaying = false;
-        btn.textContent = '試聽';
-      } else {
+        btn.textContent = '試聽聲線';
+        return;
+      }
+
+      const srcMode = document.getElementById('voice-source-select').value;
+      if (srcMode === 'off') return;
+      if (srcMode === 'custom' && state.localAudioEl) {
         bindStudioEQIfNeeded();
         state.localAudioEl.currentTime = 0;
+        state.localAudioEl.playbackRate = Number(document.getElementById('voice-speed').value) / 100;
         state.localAudioEl.play().catch(() => {});
         state.previewPlaying = true;
-        btn.textContent = '停止';
-        state.localAudioEl.onended = () => { state.previewPlaying = false; btn.textContent = '試聽'; };
+        btn.textContent = '停止試聽';
+        state.localAudioEl.onended = () => { state.previewPlaying = false; btn.textContent = '試聽聲線'; };
+        return;
       }
+      if (srcMode === 'tts') {
+        speakSoftly('現在把今天的思考先輕輕放在門外，跟著平緩呼吸慢慢放鬆。', { force: true });
+        return;
+      }
+      // Default: Built-in Fish Audio Taiwan Female Voice
+      const file = state.mode === 'night' ? 'sleep_00.mp3' : 'reset_00.mp3';
+      const el = new Audio(`./audio/fish_tw_female/${file}`);
+      el.crossOrigin = 'anonymous';
+      el.preservesPitch = true;
+      el.playbackRate = Number(document.getElementById('voice-speed').value) / 100;
+      state.previewAudioEl = el;
+      connectElementToStudioEQ(el);
+      el.play().catch(() => {});
+      state.previewPlaying = true;
+      btn.textContent = '停止試聽';
+      el.onended = () => { state.previewPlaying = false; state.previewAudioEl = null; btn.textContent = '試聽聲線'; };
     }
 
     function clearLocalAudio() {
@@ -1745,9 +1816,9 @@
       state.localAudioEl = null;
       state.localAudioBound = false;
       state.previewPlaying = false;
-      document.getElementById('loaded-audio-name').textContent = '未掛載本機 MP3（預設柔和磬音）';
-      document.getElementById('btn-preview-audio').disabled = true;
-      document.getElementById('btn-preview-audio').textContent = '試聽';
+      document.getElementById('voice-source-select').value = 'fish_tw_female';
+      document.getElementById('loaded-audio-name').textContent = '已內建 Fish Audio 台灣溫柔女聲';
+      document.getElementById('btn-preview-audio').textContent = '試聽聲線';
       document.getElementById('btn-clear-audio').classList.add('hidden');
       document.getElementById('local-audio-file').value = '';
     }
@@ -1790,6 +1861,7 @@
     function clearVoiceQueue() {
       state.voiceTimers.forEach(id => clearTimeout(id));
       state.voiceTimers = [];
+      stopFishVoice();
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
@@ -1797,8 +1869,9 @@
 
     function speakSoftly(text, opts = {}) {
       if (state.spotifyCoexist || !('speechSynthesis' in window)) return;
+      const srcMode = document.getElementById('voice-source-select') ? document.getElementById('voice-source-select').value : 'tts';
       const ttsOn = document.getElementById('opt-tts-voice') && document.getElementById('opt-tts-voice').checked;
-      if (!opts.force && (!ttsOn || state.localAudioEl)) return;
+      if (!opts.force && (srcMode === 'off' || srcMode === 'custom' || !ttsOn)) return;
       try {
         if (opts.cancelPrev !== false) window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
@@ -1806,7 +1879,7 @@
         if (v) u.voice = v;
         u.lang = 'zh-TW';
         const speedMul = Number(document.getElementById('voice-speed').value) / 100;
-        u.rate = Math.min(1.25, Math.max(0.60, (opts.rate || 0.78) * speedMul));
+        u.rate = Math.min(1.25, Math.max(0.50, (opts.rate || 0.78) * speedMul));
         u.pitch = opts.pitch || 0.93;
         u.volume = Number(document.getElementById('voice-vol').value) / 100;
         window.speechSynthesis.speak(u);
@@ -2147,6 +2220,27 @@
       const [a, b, c, d] = getPhaseSplit();
       const isNight = state.mode === 'night';
       const p = state.pathway;
+      const voiceSrc = document.getElementById('voice-source-select') ? document.getElementById('voice-source-select').value : 'fish_tw_female';
+
+      if (voiceSrc === 'off' || voiceSrc === 'custom') {
+        clearVoiceQueue();
+        return;
+      }
+
+      // 內建 Fish Audio 台灣溫柔女聲（0.7x 原生慢速＋錄音室 3 段 EQ）優先播放
+      if (voiceSrc === 'fish_tw_female') {
+        clearVoiceQueue();
+        if (isNight) {
+          if (idx === 0) { playFishTrack('sleep_00.mp3'); return; }
+          if (idx === 1) { playFishTrack('sleep_01.mp3'); return; }
+          if (idx === 2) { playFishTrack('sleep_03.mp3'); return; }
+          // idx === 3 夜間平滑靜音入睡，不再出聲打擾
+          return;
+        } else {
+          if (idx === 0) { playFishTrack('reset_00.mp3'); return; }
+          // 日間階段 B/C/D（5→1、自訂 WOOP 預演、1→5 清醒喚醒）自動接續語音逐段引導
+        }
+      }
 
       if (idx === 0) {
         const useSigh = document.getElementById('opt-sigh-warmup').checked;
