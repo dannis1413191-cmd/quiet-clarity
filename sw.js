@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quiet-clarity-v24';
+﻿const CACHE_NAME = 'quiet-clarity-v24-nf';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
@@ -13,15 +13,18 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
+// Network-First: 有網路時永遠先抓最新版並更新快取；離線／飛航模式自動退回本機快取
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(resp => {
-      if (resp && resp.status === 200 && resp.type === 'basic') {
-        const clone = resp.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-      }
-      return resp;
-    }).catch(() => caches.match('./index.html')))
+    fetch(event.request, { cache: 'no-cache' })
+      .then(resp => {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))
   );
 });
