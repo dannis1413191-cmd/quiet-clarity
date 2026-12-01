@@ -1,0 +1,2437 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f3ef" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>靜觀引導儀 v2.2｜實證自我催眠與專注助眠</title>
+  <style>
+    :root {
+      /* ☀️ 日間專注模式（KŌRA 畫廊石灰紙張 × 黑墨建築細線） */
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, "Times New Roman", serif;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      --bg-page: #f4f3ef;
+      --bg-grad: none;
+      --bg-surface: #faf9f6;
+      --bg-subtle: #ebe9e2;
+      --bg-card-tint: #f4f3ef;
+      --bg-drawer: #faf9f6;
+      --text-primary: #111111;
+      --text-secondary: #56544f;
+      --text-muted: #84817a;
+      --border-hairline: rgba(17, 17, 17, 0.11);
+      --border-strong: rgba(17, 17, 17, 0.28);
+      --accent: #111111;
+      --accent-hover: #2d2c29;
+      --accent-soft: rgba(17, 17, 17, 0.06);
+      --accent-ink: #faf9f6;
+      --warm: #7a6a53;
+      --warm-soft: rgba(122, 106, 83, 0.08);
+      --danger: #943934;
+      --danger-soft: rgba(148, 57, 52, 0.07);
+      --warn: #7e5c24;
+      --warn-soft: rgba(126, 92, 36, 0.07);
+      --ok: #2d5a47;
+      --ok-soft: rgba(45, 90, 71, 0.07);
+      --shadow-sm: none;
+      --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.08);
+      --orb-core: #171716;
+      --orb-ring: rgba(17, 17, 17, 0.10);
+      --orb-glow: rgba(17, 17, 17, 0.03);
+      --orb-ink: #f4f3ef;
+      --radius-lg: 3px;
+      --radius-md: 2px;
+      --radius-sm: 2px;
+    }
+
+    body[data-theme="night"] {
+      /* 🌙 夜間助眠模式（KŌRA 純黑 #000000 畫廊底色 ＋ 可調內容最高明度 20%–100%） */
+      --night-luma: 0.78;
+      --bg-page: #000000;
+      --bg-grad: none;
+      --bg-surface: #050505;
+      --bg-subtle: #0e0e0d;
+      --bg-card-tint: #020202;
+      --bg-drawer: #050505;
+      --text-primary: #f0eee9;
+      --text-secondary: #9b9993;
+      --text-muted: #615f5a;
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --accent: #eceae4;
+      --accent-hover: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.06);
+      --accent-ink: #050505;
+      --warm: #b6a68d;
+      --warm-soft: rgba(182, 166, 141, 0.09);
+      --danger: #c4685e;
+      --danger-soft: rgba(196, 104, 94, 0.10);
+      --warn: #c4a062;
+      --warn-soft: rgba(196, 160, 98, 0.09);
+      --ok: #7ea392;
+      --ok-soft: rgba(126, 163, 146, 0.09);
+      --shadow-sm: none;
+      --shadow-md: 0 12px 40px rgba(0, 0, 0, 0.9);
+      --orb-core: #141413;
+      --orb-ring: rgba(255, 255, 255, 0.14);
+      --orb-glow: rgba(255, 255, 255, 0.03);
+      --orb-ink: #f0eee9;
+    }
+
+    body[data-theme="night"] .topbar,
+    body[data-theme="night"] main.shell,
+    body[data-theme="night"] footer,
+    body[data-theme="night"] .drawer {
+      filter: brightness(var(--night-luma));
+      transition: filter 0.15s ease;
+    }
+
+    .luma-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 2px;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+    }
+    .luma-control input[type="range"] {
+      width: 72px;
+      height: 3px;
+      margin: 0;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      background-image: var(--bg-grad);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      transition: background-color 0.45s ease, color 0.35s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 息屏純音黑屏模式 */
+    body.blackout {
+      background: #000000 !important;
+      background-image: none !important;
+    }
+    body.blackout .hide-in-blackout {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: opacity 0.6s ease;
+    }
+    body.blackout .stage-card {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    body.blackout .orb-wave {
+      opacity: 0.14;
+    }
+    body.blackout .orb-outer {
+      opacity: 0.08;
+    }
+    .blackout-exit {
+      display: none;
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 22, 18, 0.85);
+      border: 1px solid rgba(212, 168, 106, 0.35);
+      color: rgba(212, 168, 106, 0.8);
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      z-index: 200;
+      font-family: inherit;
+    }
+    body.blackout .blackout-exit { display: block; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .hidden { display: none !important; }
+
+    /* Top Command Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 11px 20px;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 2px;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      color: var(--text-primary);
+      font-family: var(--font-serif);
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+    }
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .controls-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 1px;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    select.pill-select {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 2px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      font-family: inherit;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    select.pill-select option {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 2px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pill-btn.demo-on { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .pill-btn.gate-ok { border-color: color-mix(in srgb, var(--ok) 40%, transparent); color: var(--ok); }
+    .pill-btn.gate-locked { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .pill-btn.toolkit-btn { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .pill-btn.toolkit-btn:hover { background: var(--accent-hover); color: var(--accent-ink); }
+
+    /* Main Stage Grid */
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 54px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+    /* Pixel 10 Pro Fold 展開內螢幕 (~720-840px) 維持雙欄平衡；折疊外螢幕 (<=700px) 單欄流暢滑動 */
+    @media (max-width: 700px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .shell { padding: 12px 12px 48px; }
+      .topbar { padding: 10px 12px; }
+      .card { padding: 16px 14px; }
+      .phase-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-tint {
+      background: var(--bg-card-tint);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+    .section-kicker {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    h2 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 18px; font-weight: 500; letter-spacing: 0.06em; }
+    h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 14.5px; font-weight: 500; letter-spacing: 0.05em; }
+    p.lead { margin: 0 0 12px; font-size: 13.5px; color: var(--text-secondary); }
+
+    /* Alerts */
+    .alert {
+      border-radius: 2px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      border: 1px solid transparent;
+      margin-bottom: 14px;
+    }
+    .alert strong { display: block; margin-bottom: 2px; font-size: 13px; letter-spacing: 0.04em; }
+    .alert-danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 40%, transparent); color: var(--danger); }
+    .alert-warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 38%, transparent); color: var(--warn); }
+    .alert-ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 32%, transparent); color: var(--ok); }
+    .alert-info { background: var(--accent-soft); border-color: var(--border-hairline); color: var(--text-primary); }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 2px;
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--text-primary); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #ffffff; }
+    .btn-sm { padding: 4px 10px; font-size: 11.5px; border-radius: 2px; letter-spacing: 0.06em; }
+
+    /* Left Stage: Orb + Phase Stepper */
+    .stage-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .dur-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      width: 100%;
+    }
+    .choice-pill {
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 4px 11px;
+      border-radius: 2px;
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .choice-pill.selected {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .orb-wrap {
+      position: relative;
+      width: 212px;
+      height: 212px;
+      display: grid;
+      place-items: center;
+      margin: 6px 0;
+    }
+    .orb-outer {
+      position: absolute;
+      width: 198px;
+      height: 198px;
+      border-radius: 50%;
+      background: var(--orb-glow);
+      border: 1px solid var(--border-hairline);
+    }
+    .orb-wave {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: var(--orb-core);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 0 0 14px var(--orb-ring);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--orb-ink);
+      will-change: transform;
+      transform: scale(0.86);
+    }
+    .orb-phase-label { font-family: var(--font-serif); font-size: 13.5px; font-weight: 500; letter-spacing: 0.14em; }
+    .orb-sec { font-family: var(--font-serif); font-size: 18px; font-weight: 400; margin-top: 3px; letter-spacing: 0.06em; }
+
+    .timer-big { font-family: var(--font-serif); font-size: 42px; font-weight: 400; line-height: 1.05; letter-spacing: 0.08em; }
+    .progress-track {
+      width: 100%;
+      height: 2px;
+      background: var(--border-hairline);
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.4s linear;
+    }
+
+    .phase-stepper {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      text-align: left;
+    }
+    .step-chip {
+      padding: 8px 9px;
+      border-radius: 2px;
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .step-chip strong { display: block; font-size: 11.5px; font-weight: 500; letter-spacing: 0.04em; color: var(--text-primary); }
+    .step-chip.current { border-color: var(--border-strong); background: var(--accent-soft); color: var(--text-primary); }
+    .step-chip.done { border-color: var(--ok); background: var(--ok-soft); }
+
+    .teleprompter {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-left: 1.5px solid var(--border-strong);
+      border-radius: 0;
+      padding: 6px 0 6px 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.85;
+      min-height: 92px;
+    }
+    .teleprompter strong { color: var(--text-primary); font-family: var(--font-serif); font-weight: 500; letter-spacing: 0.06em; }
+
+    /* Right Stage: Acoustic Mixer + Focus Card + Inline Lint */
+    .right-stack { display: flex; flex-direction: column; gap: 16px; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-primary); }
+    .slider-head span:last-child { color: var(--text-muted); font-size: 12px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .audio-slot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card-tint);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .eq-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    details.optional-box {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      background: var(--bg-card-tint);
+      font-size: 12.5px;
+    }
+    details.optional-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-secondary);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input[type="text"], textarea, select.field-select {
+      width: 100%;
+      background: var(--bg-card-tint);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+
+    .lint-bar {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+    .lint-bar.ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 32%, transparent); color: var(--ok); }
+    .lint-bar.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 38%, transparent); color: var(--warn); }
+    .lint-bar.err { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 42%, transparent); color: var(--danger); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* Slide-Out Evidence Toolkit Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 90;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(540px, 95vw);
+      height: 100vh;
+      background: var(--bg-drawer);
+      border-left: 1px solid var(--border-strong);
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 16px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      overflow-x: auto;
+    }
+    .dtab {
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      color: var(--text-secondary);
+      padding: 8px 10px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .dtab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .drawer-body {
+      padding: 16px 18px 30px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .dpane { display: none; }
+    .dpane.active { display: block; }
+
+    label.check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-card-tint);
+      margin-bottom: 7px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    label.check-row.red-hit {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+      font-weight: 600;
+    }
+    label.check-row input[type="checkbox"] {
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .form-group { margin-bottom: 11px; }
+    .field-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+    .field-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .manifest-card {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-card-tint);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .manifest-card.pinned {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .linter-item {
+      padding: 9px 11px;
+      border-radius: 8px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      border-left: 3.5px solid transparent;
+    }
+    .linter-item.err { background: var(--danger-soft); border-left-color: var(--danger); }
+    .linter-item.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+    .linter-item.ok { background: var(--ok-soft); border-left-color: var(--ok); }
+
+    .star-row { display: flex; gap: 5px; }
+    .star-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .star-btn.selected { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border-hairline); text-align: left; }
+    th { background: var(--bg-card-tint); color: var(--text-secondary); }
+
+    footer {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 20px;
+    }
+  </style>
+</head>
+<body data-theme="day">
+
+  <!-- Top Bar -->
+  <header class="topbar hide-in-blackout">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">靜</div>
+        <div>
+          <div class="brand-title">靜 觀 引 導 儀 <span style="font-size:11px;letter-spacing:0.15em;color:var(--text-muted);">v2.2</span></div>
+          <div class="brand-sub mono" id="editionSubtitle">QUIET CLARITY · PREDICTIVE CODING · 100% OFFLINE</div>
+        </div>
+      </div>
+
+      <div class="controls-cluster">
+        <div class="seg-group" role="group" aria-label="日夜模式切換">
+          <button type="button" class="seg-btn active" id="mode-day-btn" onclick="setMode('day')">☀️ 日間專注</button>
+          <button type="button" class="seg-btn" id="mode-night-btn" onclick="setMode('night')">🌙 夜間助眠</button>
+        </div>
+
+        <div class="luma-control hidden" id="night-luma-wrap" title="純黑底色下微調文字與介面最高明度（20%–100%）">
+          <span>明度</span>
+          <input type="range" id="night-luma-slider" min="20" max="100" value="78" oninput="setNightLuma(this.value)" />
+          <span class="mono" id="night-luma-val">78%</span>
+        </div>
+
+        <select class="pill-select" id="pathway-select" onchange="setPathway(this.value)" title="認知路徑分流">
+          <option value="A">路徑甲｜高意象投入</option>
+          <option value="B" selected>路徑乙｜理性無畫面</option>
+          <option value="C">路徑丙｜高敏感接地</option>
+        </select>
+
+        <select class="pill-select" id="week-select" onchange="setWeekStage(this.value)" title="五週脫鉤進度">
+          <option value="W1_2">W1–2｜全引導</option>
+          <option value="W3_4" selected>W3–4｜半引導留白</option>
+          <option value="W5">W5+｜全自主</option>
+        </select>
+
+        <button type="button" class="pill-btn" id="spotify-coexist-btn" onclick="toggleSpotifyCoexist()" title="開啟後本頁零音訊不搶 Android/iOS 音訊焦點，背景 Spotify 100% 不中斷且鎖屏續播">🎧 Spotify 共存</button>
+        <button type="button" class="pill-btn" id="profile-toggle-btn" onclick="toggleProfileMode()" title="一鍵隔離個人私密資料與無個資展示範本">🔒 個人私密版</button>
+        <button type="button" class="pill-btn gate-ok" id="top-gate-pill" onclick="openDrawer('pane-gate')">🟢 閘門綠燈</button>
+        <button type="button" class="pill-btn" id="open-guide-btn" onclick="openDrawer('pane-guide')">📖 使用引導</button>
+        <button type="button" class="pill-btn toolkit-btn" id="open-toolkit-btn" onclick="openDrawer()">⚙ 實證工具箱</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="shell">
+    <div id="main-locked-banner" class="alert alert-danger hidden hide-in-blackout">
+      <strong>⛔ 紅燈硬閘門已啟動：引導計時功能全面鎖定</strong>
+      您已勾選絕對臨床禁忌或危險場域項目（思覺失調／解離／急性創傷／記憶回溯／駕駛作業）。請停止居家自我催眠並諮詢精神科醫師或執業臨床心理師。
+      <button type="button" class="btn btn-sm" style="margin-top:6px;" onclick="openDrawer('pane-gate')">檢視安全閘門設定</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- LEFT: 1-Click Immersion Stage & 0.1Hz Orb -->
+      <section class="card stage-card">
+        <div class="hide-in-blackout" style="width:100%;">
+          <div class="section-kicker" style="margin-bottom:8px;">
+            <span>0.1 HZ PACER · 嚴格無閃爍呼吸光環</span>
+            <span class="badge badge-accent" id="breath-cycle-badge">已完成 0 循環</span>
+          </div>
+          <div class="dur-row">
+            <button type="button" class="choice-pill selected" data-dur="600" onclick="selectDuration(600, this)">標準 10分</button>
+            <button type="button" class="choice-pill" data-dur="900" onclick="selectDuration(900, this)">進階 15分</button>
+            <button type="button" class="choice-pill" data-dur="180" onclick="selectDuration(180, this)">微練習 3分</button>
+            <button type="button" class="choice-pill" data-dur="40" onclick="selectDuration(40, this)">40秒速覽試跑</button>
+            <label class="choice-pill" style="display:inline-flex;align-items:center;gap:5px;">
+              <input type="checkbox" id="opt-sigh-warmup" style="margin:0;accent-color:var(--accent);" /> 3次生理嘆息暖身
+            </label>
+          </div>
+        </div>
+
+        <div class="orb-wrap">
+          <div class="orb-outer"></div>
+          <div class="orb-wave" id="orb-wave">
+            <div class="orb-phase-label" id="orb-phase-label">準備就緒</div>
+            <div class="orb-sec tabular" id="orb-sec">4–6 呼吸</div>
+          </div>
+        </div>
+
+        <div class="hide-in-blackout" style="width:100%;">
+          <div class="timer-big tabular" id="main-clock">10:00</div>
+          <div style="font-size:12px; color:var(--text-muted); margin:4px 0 10px;" id="timer-mode-caption">
+            日間專注模式｜結尾強制執行 1→5 清醒喚醒＋報出眼前顏色
+          </div>
+
+          <div class="progress-track" style="margin-bottom:12px;">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div class="phase-stepper" style="margin-bottom:12px;">
+            <div class="step-chip current" id="step-chip-0"><strong>A. 誘導卸責</strong>呼吸卸載監考</div>
+            <div class="step-chip" id="step-chip-1"><strong>B. 下行沉降</strong>綁定 6s 長吐</div>
+            <div class="step-chip" id="step-chip-2"><strong id="step-c-title">C. 半引導留白</strong>過程預演</div>
+            <div class="step-chip" id="step-chip-3"><strong id="step-d-title">D. 1→5 喚醒</strong>強制清醒</div>
+          </div>
+
+          <div class="teleprompter" id="live-teleprompter">
+            點擊下方「▶ 啟動引導」即可一鍵進入四段式練習；全程以輕柔平淺鼻呼吸（4 秒吸、6 秒吐）卸載監考官，不強求任何特殊畫面。
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:14px;">
+            <button type="button" class="btn btn-primary" id="btn-start-session" onclick="startSession()">▶ 啟動引導</button>
+            <button type="button" class="btn" id="btn-pause-session" onclick="pauseSession()" disabled>⏸ 暫停</button>
+            <button type="button" class="btn" id="btn-blackout" onclick="enterBlackout()">🌙 息屏純音模式</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-emergency-exit" onclick="emergencyExit()">🛑 緊急接地退出</button>
+          </div>
+
+          <div style="margin-top:14px; text-align:left;" id="timer-ending-box"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Acoustic Engine + Pinned Focus Card + Inline Linter -->
+      <section class="right-stack hide-in-blackout">
+        <!-- Acoustic Engine -->
+        <div class="card" id="acoustic-mixer-card">
+          <div id="spotify-coexist-banner" class="alert alert-ok hidden" style="margin-bottom:10px;">
+            <strong>🎧 Spotify 共存模式已啟用（零音訊輸出）</strong>
+            本頁不搶佔 Pixel / 手機系統音訊焦點，背景 Spotify 放鬆音樂 100% 不會暫停；有睡意時直接按手機電源鍵關螢幕，Spotify 會繼續播至睡眠計時結束。
+          </div>
+          <div class="section-kicker">
+            <span>ACOUSTIC ENGINE · 不斷音即時熱調台</span>
+            <button type="button" class="btn btn-sm" onclick="resetAudioDefaults()">恢復預設</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>A9 自然暖雨／降噪底噪（實證降壓襯底）</span>
+              <span class="mono" id="rain-vol-val">24%</span>
+            </div>
+            <input type="range" id="rain-vol" min="0" max="60" value="24" oninput="onRainVolChange(this.value)" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>A2 引導人聲音量（本機 MP3 自動套用錄音室 3 段 EQ）</span>
+              <span class="mono" id="voice-vol-val">80%</span>
+            </div>
+            <input type="range" id="voice-vol" min="0" max="100" value="80" oninput="onVoiceVolChange(this.value)" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>人聲無損語速微調（preservesPitch）</span>
+              <span class="mono" id="voice-speed-val">1.00x</span>
+            </div>
+            <input type="range" id="voice-speed" min="80" max="115" value="100" oninput="onVoiceSpeedChange(this.value)" />
+          </div>
+
+          <!-- Local MP3 Slot with Studio 3-Band EQ -->
+          <div class="audio-slot">
+            <span class="eq-pill">錄音室 EQ</span>
+            <span id="loaded-audio-name" style="flex:1; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">未掛載本機 MP3（預設柔和磬音）</span>
+            <label class="btn btn-sm" style="margin:0;">
+              📂 載入音檔
+              <input type="file" id="local-audio-file" accept="audio/*" style="display:none;" onchange="loadLocalAudioFile(this)" />
+            </label>
+            <button type="button" class="btn btn-sm" id="btn-preview-audio" onclick="togglePreviewAudio()" disabled>試聽</button>
+            <button type="button" class="btn btn-sm hidden" id="btn-clear-audio" onclick="clearLocalAudio()">清除</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="opt-chime-sound" checked style="accent-color:var(--accent);" /> 切換柔音磬聲（日間 5s 漸強喚醒）
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="opt-tts-voice" style="accent-color:var(--accent);" /> 無 MP3 時啟用本機語音朗讀
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;">
+              夜間自動淡出：
+              <select id="night-fade-min" class="pill-select" style="padding:2px 6px;font-size:12px;">
+                <option value="15">15 分</option>
+                <option value="20" selected>20 分</option>
+                <option value="30">30 分</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Optional Binaural Ambient Bed (Honest Red-Team Framing, Default 0%) -->
+          <details class="optional-box">
+            <summary>
+              <span>選配：低頻氛圍襯底（雙耳正弦音｜預設 0% 關閉）</span>
+              <span class="mono" id="beat-vol-summary">0%</span>
+            </summary>
+            <div style="margin-top:8px;">
+              <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">
+                實證註記（階段 2A 紅隊校準）：僅作雙耳耳機環境氛圍襯底，<strong>非強制腦波夾帶開關</strong>；有癲癇病史者請維持 0%。
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>氛圍音量</span><span class="mono" id="beat-vol-val">0%</span></div>
+                <input type="range" id="beat-vol" min="0" max="45" value="0" oninput="onBeatVolChange(this.value)" />
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="slider-row" style="margin-bottom:0;">
+                  <div class="slider-head"><span>載波基頻</span><span class="mono" id="carrier-val">174 Hz</span></div>
+                  <input type="range" id="carrier-freq" min="110" max="260" value="174" oninput="onBeatFreqChange()" />
+                </div>
+                <div class="slider-row" style="margin-bottom:0;">
+                  <div class="slider-head"><span>雙耳差頻</span><span class="mono" id="beat-hz-val">6.0 Hz</span></div>
+                  <input type="range" id="beat-hz" min="40" max="120" value="60" oninput="onBeatFreqChange()" />
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Pinned Focus Card (Day WOOP / Night 30-60s Calm Identity) + Inline Linter -->
+        <div class="card">
+          <div class="section-kicker">
+            <span id="focus-kicker">TODAY'S FOCUS · 今日釘選 WOOP 顯化卡</span>
+            <button type="button" class="btn btn-sm" onclick="openDrawer('pane-manifest')">管理 / 切換清單</button>
+          </div>
+
+          <!-- Day Focus View -->
+          <div id="stage-day-focus">
+            <div id="stage-woop-meta" style="margin-bottom:8px;"></div>
+            <label class="field-label" for="stage-script-editor">階段 C 過程預演句（If–Then 彩排 3 遍，即時防反噬診斷）：</label>
+            <textarea id="stage-script-editor" oninput="onStageScriptEdit()"></textarea>
+          </div>
+
+          <!-- Night Focus View (WOOP Locked Out) -->
+          <div id="stage-night-focus" class="hidden">
+            <div class="alert alert-warn" style="margin-bottom:10px; padding:9px 11px;">
+              <strong>🌙 夜間已自動鎖定日間 WOOP 野心清單</strong>
+              睡前僅保留 30–60 秒低喚起「平靜完成感／安全身分認同」，防交感升高與失眠。
+            </div>
+            <label class="check-row" style="margin-bottom:8px;">
+              <input type="checkbox" id="stage-night-offload" onchange="syncNightOffload(this.checked)" />
+              <span>已完成床外紙本卸載（明日待辦留置門外，Scullin 2018）</span>
+            </label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <button type="button" class="btn btn-sm" onclick="applyNightPreset('A')">套用路徑甲（微光意象）</button>
+              <button type="button" class="btn btn-sm" onclick="applyNightPreset('BC')">套用路徑乙／丙（零畫面體感）</button>
+              <button type="button" class="btn btn-sm" onclick="runNight45sQuick()" id="btn-night-45s">🌙 45秒漸暗定錨</button>
+            </div>
+            <textarea id="stage-night-editor" oninput="onNightScriptEdit()"></textarea>
+          </div>
+
+          <!-- Live Inline Safe-Prompt Diagnostic Bar -->
+          <div class="lint-bar ok" id="inline-lint-bar">
+            <span id="inline-lint-text">🟢 通過全五條 Safe-Prompt 實證檢測。</span>
+            <button type="button" class="btn btn-sm" onclick="openDrawer('pane-lint')">詳情</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="hide-in-blackout">
+    科學與安全邊界：融合 0.1 Hz 慢呼氣迷走降噪、預測編碼高精確度先驗、WOOP/MCII 過程模擬與 7–14 天有限線索。本工具為輔助身心調節技能，絕不取代慢性失眠一線 CBT-I 或正規醫療診治；嚴禁記憶回溯與危險作業中使用。
+  </footer>
+
+  <button type="button" class="blackout-exit" onclick="exitBlackout()">輕點離開息屏純音模式</button>
+
+  <!-- ==================== SLIDE-OUT EVIDENCE TOOLKIT DRAWER ==================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer" aria-label="實證工具箱抽屜">
+    <div class="drawer-head">
+      <strong style="font-size:15px; letter-spacing:0.04em; color:var(--accent);">⚙ 實證工具箱 · EVIDENCE TOOLKIT</strong>
+      <button type="button" class="btn btn-sm" onclick="closeDrawer()">關閉</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button type="button" class="dtab active" data-dpane="pane-guide" onclick="switchDrawerTab('pane-guide')">📖 使用引導</button>
+      <button type="button" class="dtab" data-dpane="pane-gate" onclick="switchDrawerTab('pane-gate')">🛡️ 安全閘門</button>
+      <button type="button" class="dtab" data-dpane="pane-manifest" onclick="switchDrawerTab('pane-manifest')">🧭 顯化清單</button>
+      <button type="button" class="dtab" data-dpane="pane-lint" onclick="switchDrawerTab('pane-lint')">🧪 Linter 詳情</button>
+      <button type="button" class="dtab" data-dpane="pane-log" onclick="switchDrawerTab('pane-log')">📊 60s 日誌</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- DRAWER TAB 0: QUICK-START USAGE GUIDE -->
+      <div class="dpane active" id="pane-guide">
+        <div class="alert alert-info">
+          <strong>30 秒快速上手（零阻力三步驟）</strong>
+          1️⃣ 頂部選好「☀️ 日間專注 / 🌙 夜間助眠」與個人路徑（甲／乙／丙）<br>
+          2️⃣ 首次使用先點「🛡️ 安全閘門」核對 5 項紅燈皆未命中（維持綠燈）<br>
+          3️⃣ 回主舞台直接按「▶ 啟動引導」，跟隨 0.1 Hz 呼吸環（4 秒鼻吸、6 秒長吐）即可。
+        </div>
+
+        <div class="card-tint" style="margin-bottom:12px;">
+          <h3>一、日／夜兩大主力模式怎麼用？</h3>
+          <table>
+            <thead><tr><th>項目</th><th>☀️ 日間專注啟動</th><th>🌙 夜間助眠降溫</th></tr></thead>
+            <tbody>
+              <tr><td><b>姿勢光線</b></td><td>挺直坐姿踩地、亮光、手機移出視線</td><td>純黑底色＋可調最高明度（20%–100%）或按「息屏純音」</td></tr>
+              <tr><td><b>顯化內容</b></td><td>釘選 1 張 7–14 天 WOOP 卡（阻礙斷線＋3 遍過程彩排）</td><td>自動鎖定野心清單；先在床外寫紙本卸載，床內僅做 30–60 秒平靜完成感</td></tr>
+              <tr><td><b>結尾規範</b></td><td><b>強制 1→5 喚醒</b>＋5 秒漸強柔音＋報出眼前顏色</td><td><b>嚴格省略喚醒鈴</b>，自然暖雨於 15/20/30 分平滑淡出直接入睡</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-tint" style="margin-bottom:12px;">
+          <h3>二、三條個人認知路徑（找不到畫面完全正常！）</h3>
+          <p class="lead" style="margin-bottom:6px;">
+            • <b>路徑甲（高意象型）</b>：看電影易入戲，適合閉眼空間／微光意象。<br>
+            • <b>路徑乙（理性無畫面型，多數人基準）</b>：零畫面壓力，全程感受呼吸、重量與 10 秒動作步驟。<br>
+            • <b>路徑丙（高敏感接地型）</b>：禁用任何抽離感，保持開眼定點與雙腳踩實地板。
+          </p>
+        </div>
+
+        <div class="card-tint" style="margin-bottom:12px;">
+          <h3>三、聲學調音、本機 MP3 與五週脫鉤</h3>
+          <p class="lead" style="margin-bottom:6px;">
+            • <b>A9 自然暖雨底噪</b>：預設 24%，播放中可隨時不斷音微調音量。<br>
+            • <b>本機 MP3 錄音室 EQ</b>：按「📂 載入音檔」選取您硬碟的 MP3（如 Fish Audio 慢速女聲），自動串接 3 段錄音室 EQ 與無損語速調整。<br>
+            • <b>五週去錄音化</b>：W1–2 全引導 → W3–4 中段純靜音自主預演 → W5+ 全自主啟動。<br>
+            • <b>快捷鍵與安全</b>：練習中隨時可按「🛑 緊急接地退出」；按 <code>ESC</code> 可離開息屏或關閉抽屜；練習結束花 60 秒填寫「📊 60s 日誌」追蹤 14 天曲線。
+          </p>
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeDrawer()">我知道了，回到主舞台開始 →</button>
+      </div>
+
+      <!-- DRAWER TAB 1: 60s SAFETY GATE -->
+      <div class="dpane" id="pane-gate">
+        <div id="drawer-gate-alert" class="alert alert-danger hidden">
+          <strong>⛔ 紅燈已啟動：主舞台引導計時全面鎖定</strong>
+          請立即停止居家自我催眠並諮詢精神科醫師或執業臨床心理師；危險作業中請保持全面清醒。
+        </div>
+
+        <h3>🔴 絕對紅燈硬閘門（命中任一項即鎖機）</h3>
+        <label class="check-row" id="red-wrap-0"><input type="checkbox" class="red-gate-cb" onchange="evaluateGate()" /><span>思覺失調症、幻覺、妄想或精神病性發作史（Gruzelier 2000）。</span></label>
+        <label class="check-row" id="red-wrap-1"><input type="checkbox" class="red-gate-cb" onchange="evaluateGate()" /><span>解離性障礙（DID／失自我感／失現實感）或不明時間斷片史。</span></label>
+        <label class="check-row" id="red-wrap-2"><input type="checkbox" class="red-gate-cb" onchange="evaluateGate()" /><span>急性創傷閃回（PTSD）、雙相障礙躁期或重鬱伴自傷意念。</span></label>
+        <label class="check-row" id="red-wrap-3"><input type="checkbox" class="red-gate-cb" onchange="evaluateGate()" /><span>企圖進行「記憶回溯、年齡退行找回遺忘童年或前世探索」（假記憶紅線）。</span></label>
+        <label class="check-row" id="red-wrap-4"><input type="checkbox" class="red-gate-cb" onchange="evaluateGate()" /><span>正在駕駛汽機車、操作機械、高空／水域旁或獨自監護嬰幼兒。</span></label>
+
+        <h3 style="margin-top:16px;">🟡 生理與周邊黃燈防護（勾選自動加註提醒）</h3>
+        <label class="check-row"><input type="checkbox" class="yellow-gate-cb" data-warn="恐慌／過度換氣防護：全程輕柔平淺鼻呼吸，嚴禁大口猛吸。" onchange="evaluateGate()" /><span>有恐慌症或過度換氣傾向。</span></label>
+        <label class="check-row"><input type="checkbox" class="yellow-gate-cb" data-warn="PMR 安全：高血壓／青光眼嚴禁憋氣用力（Valsalva），改純想像放軟。" onchange="evaluateGate()" /><span>有未受控高血壓、青光眼、腦動脈瘤或姿勢性低血壓。</span></label>
+        <label class="check-row"><input type="checkbox" class="yellow-gate-cb" data-warn="毒理／呼吸道紅線：養貓嚴禁精油擴香（ASPCA 肝毒）；OSA／氣喘禁重力毯。" onchange="evaluateGate()" /><span>家中有養貓，或本人有氣喘／COPD／睡眠呼吸中止症（OSA）。</span></label>
+        <label class="check-row"><input type="checkbox" class="yellow-gate-cb" data-warn="醫療邊界：僅限已確診慢性不適輔助，新發急痛請立即就醫。" onchange="evaluateGate()" /><span>涉及身體疼痛調節（已確認非未診斷之新發急性劇痛）。</span></label>
+        <label class="check-row"><input type="checkbox" class="yellow-gate-cb" data-warn="節律警示：睡前 8.8 小時內停咖啡因，夜間避藍光與待辦反芻。" onchange="evaluateGate()" /><span>距離今晚就寢不足 8.8 小時（咖啡因與藍光警戒）。</span></label>
+
+        <div id="yellow-warnings-box" class="alert alert-warn hidden" style="margin-top:10px;"></div>
+
+        <div class="card-tint" style="margin-top:14px;">
+          <h3>非欺騙性反應預期校準（Kirsch 1985）</h3>
+          <p class="lead" style="margin-bottom:0;">「接下來不是魔法，也不會失去意識。我只是透過 0.1 Hz 平緩呼吸卸載大腦過度自我監控（冷控制），再搭配具體體感先驗與過程預演，幫助神經系統在安全自主下切換狀態。沒有畫面也完全正常。」</p>
+        </div>
+      </div>
+
+      <!-- DRAWER TAB 2: MANIFESTATION DECK (DAY WOOP / NIGHT LOCKOUT) -->
+      <div class="dpane" id="pane-manifest">
+        <div id="drawer-manifest-day">
+          <div class="alert alert-info">
+            <strong>☀️ 日間 WOOP/MCII 實證顯化清單（建議同時維護 1–3 張）</strong>
+            純結果幻想會降收縮壓（Oettingen 2009）；透過「心理對比阻礙＋If–Then 過程模擬（Pham &amp; Taylor 1999）＋7–14 天期限（Barnier 1998）」驅動真實行動。
+          </div>
+
+          <div class="card-tint" style="margin-bottom:14px;">
+            <h3>新增 7–14 天顯化卡</h3>
+            <div class="form-group">
+              <label class="field-label">W（Wish）｜單一具體目標</label>
+              <input type="text" id="woop-w" placeholder="例：未來 7 天早晨 09:00 完成首個 25 分鐘核心草稿" />
+            </div>
+            <div class="form-group">
+              <label class="field-label">有限波段期限（嚴禁無限期）</label>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="choice-pill selected" id="sprint-7-btn" onclick="setSprintDays(7)">7 天（推薦）</button>
+                <button type="button" class="choice-pill" id="sprint-14-btn" onclick="setSprintDays(14)">14 天</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label">O（Outcome）｜具體正面完成狀態</label>
+              <input type="text" id="woop-o1" placeholder="例：中午前推進兩頁，胸口輕鬆踏實" />
+            </div>
+            <div class="form-group">
+              <label class="field-label">O（Obstacle）｜單一阻礙 ＋ 物理環境斷線</label>
+              <input type="text" id="woop-o2" placeholder="例：見空白頁想滑手機｜手機放客廳充電" />
+            </div>
+            <div class="form-group">
+              <label class="field-label">P（Plan）｜If–Then 過程模擬（無否定詞）</label>
+              <textarea id="woop-p" placeholder="例：當按下計時器感到抗拒時，我立刻吐氣 6 秒，10 秒內敲出前 3 行草稿；鈴響解除，遇緊急聲響即刻清醒。"></textarea>
+            </div>
+            <div id="woop-lint-feedback" class="alert alert-danger hidden"></div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addWoopCard()">＋ 驗證並加入清單</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0;">活躍顯化卡（<span id="woop-count">0</span> / 3）</h3>
+            <button type="button" class="btn btn-sm" onclick="restoreDefaultWoop(false)">恢復示範範本</button>
+          </div>
+          <div id="woop-deck-list"></div>
+        </div>
+
+        <div id="drawer-manifest-night" class="hidden">
+          <div class="alert alert-warn">
+            <strong>🌙 夜間分流鎖定：已自動停用日間 WOOP 目標編輯</strong>
+            夜間請直接於主舞台右側完成「床外紙本卸載檢核」與「30–60 秒低喚起平靜完成感」，嚴禁在臥床規劃野心清單，並省略 1→5 喚醒自然入睡。
+          </div>
+        </div>
+      </div>
+
+      <!-- DRAWER TAB 3: SAFE-PROMPT LINTER -->
+      <div class="dpane" id="pane-lint">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button type="button" class="btn btn-sm" onclick="loadLinterDemo('bad')">載入違規反例</button>
+          <button type="button" class="btn btn-sm" onclick="loadLinterDemo('good')">載入合格範例</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="autoPatchPrompt()">✨ 一鍵補齊安全覆寫與喚醒</button>
+        </div>
+        <div class="form-group">
+          <label class="field-label">獨立檢測任何自編腳本或暗示句：</label>
+          <textarea id="linter-input" style="min-height:130px;" oninput="runLinterDrawerUI()"></textarea>
+        </div>
+        <div class="field-label">五鐵律詳細審計報告：</div>
+        <div id="linter-results"></div>
+      </div>
+
+      <!-- DRAWER TAB 4: 60s 7-COLUMN DUAL-TRACK LOG -->
+      <div class="dpane" id="pane-log">
+        <div id="log-triage-alert" class="alert alert-danger hidden">
+          <strong>🆘 紅燈分診警報：請立即停止自學並諮詢專業醫療人員</strong>
+          嚴禁以「再聽一次加深」蓋過持續解離、暈眩、創傷閃回或自傷意念，請立刻睜眼冷水接地並聯繫精神科醫師或臨床心理師。
+        </div>
+
+        <div class="card-tint" style="margin-bottom:12px;">
+          <h3>A 軌｜芝加哥現象學（25 秒）</h3>
+          <div class="form-group">
+            <label class="field-label">1. 監考官卸載度（1–5★）</label>
+            <div class="star-row" id="star-row">
+              <button type="button" class="star-btn" data-val="1" onclick="setStars(1)">1★</button>
+              <button type="button" class="star-btn" data-val="2" onclick="setStars(2)">2★</button>
+              <button type="button" class="star-btn selected" data-val="3" onclick="setStars(3)">3★</button>
+              <button type="button" class="star-btn" data-val="4" onclick="setStars(4)">4★</button>
+              <button type="button" class="star-btn" data-val="5" onclick="setStars(5)">5★</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">2. 主導感官通道</label>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              <button type="button" class="choice-pill selected" onclick="pickSingle(this, 'channel')">呼吸節律</button>
+              <button type="button" class="choice-pill" onclick="pickSingle(this, 'channel')">身體溫重</button>
+              <button type="button" class="choice-pill" onclick="pickSingle(this, 'channel')">空間畫面</button>
+              <button type="button" class="choice-pill" onclick="pickSingle(this, 'channel')">言語提示</button>
+              <button type="button" class="choice-pill" onclick="pickSingle(this, 'channel')">清醒警覺</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="field-label">3. 中斷因子與一句微調</label>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;">
+              <button type="button" class="choice-pill selected" onclick="pickSingle(this, 'distract')">順暢無中斷</button>
+              <button type="button" class="choice-pill" onclick="pickSingle(this, 'distract')">太累→改坐姿</button>
+              <button type="button" class="choice-pill" onclick="pickSingle(this, 'distract')">監考→加容錯</button>
+              <button type="button" class="choice-pill" onclick="pickSingle(this, 'distract')">環境吵→降噪</button>
+            </div>
+            <input type="text" id="log-note" placeholder="一句備註（可留白）" />
+          </div>
+        </div>
+
+        <div class="card-tint" style="margin-bottom:12px;">
+          <h3>B 軌｜牛津臨床效標（35 秒）</h3>
+          <div class="slider-row">
+            <div class="slider-head"><span>4a. 練習前困擾 NRS</span><span class="mono" id="nrs-pre-val">6 / 10</span></div>
+            <input type="range" id="nrs-pre" min="0" max="10" value="6" oninput="updateSliders()" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>4b. 結束後強度 NRS <span class="badge badge-accent" id="nrs-delta-badge">Δ -3</span></span><span class="mono" id="nrs-post-val">3 / 10</span></div>
+            <input type="range" id="nrs-post" min="0" max="10" value="3" oninput="updateSliders()" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>5. 24h 功能干擾 BPI</span><span class="mono" id="bpi-val">4 / 10</span></div>
+            <input type="range" id="bpi-score" min="0" max="10" value="4" oninput="updateSliders()" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>6. 內控自我效能 SOPA</span><span class="mono" id="sopa-val">7 / 10</span></div>
+            <input type="range" id="sopa-score" min="0" max="10" value="7" oninput="updateSliders()" />
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);">
+            <strong>7. 劑量標籤：</strong><span id="log-auto-meta"></span>
+          </div>
+        </div>
+
+        <label class="check-row"><input type="checkbox" id="triage-dissoc" onchange="checkTriage()" /><span>異常回報：喚醒後持續數十分鐘<strong>解離失真或暈眩未退</strong></span></label>
+        <label class="check-row"><input type="checkbox" id="triage-crisis" onchange="checkTriage()" /><span>異常回報：出現<strong>創傷閃回、劇烈恐慌或自傷意念</strong></span></label>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 14px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveLogEntry()">💾 儲存 60s 紀錄</button>
+          <button type="button" class="btn btn-sm" onclick="exportLogs('csv')">CSV</button>
+          <button type="button" class="btn btn-sm" onclick="exportLogs('json')">JSON</button>
+          <button type="button" class="btn btn-sm" onclick="clearAllLogs()">清空</button>
+        </div>
+
+        <div class="stats-3">
+          <div class="card-tint"><div style="font-size:11px;color:var(--text-muted);">累計次數</div><div class="tabular" style="font-size:20px;font-weight:700;" id="stat-count">0</div></div>
+          <div class="card-tint"><div style="font-size:11px;color:var(--text-muted);">平均 NRS 降幅</div><div class="tabular" style="font-size:20px;font-weight:700;" id="stat-drop">-</div></div>
+          <div class="card-tint"><div style="font-size:11px;color:var(--text-muted);">平均卸載星等</div><div class="tabular" style="font-size:20px;font-weight:700;" id="stat-stars">-</div></div>
+        </div>
+
+        <div class="card-tint" style="margin-bottom:10px;">
+          <div style="font-size:11.5px; font-weight:700; margin-bottom:4px;">14 天 NRS 前→後對比趨勢（離線 SVG）</div>
+          <svg id="trend-svg" viewBox="0 0 420 115" style="width:100%; height:115px; display:block;"></svg>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>時間</th><th>日/夜</th><th>卸載</th><th>NRS</th><th>SOPA</th><th>通道</th></tr></thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // ==================== STATE & STORAGE ISOLATION ====================
+    const state = {
+      profile: 'personal', // 'personal' | 'demo'
+      mode: 'day', // 'day' | 'night'
+      nightLuma: 78, // 20..100 (%)
+      spotifyCoexist: false,
+      wakeLockSentinel: null,
+      pathway: 'B', // 'A' | 'B' | 'C'
+      weekStage: 'W3_4', // 'W1_2' | 'W3_4' | 'W5'
+      gateLocked: false,
+      yellowWarnings: [],
+      durationSec: 600,
+      remainingSec: 600,
+      running: false,
+      paused: false,
+      timerInterval: null,
+      breathRaf: null,
+      breathStartMs: 0,
+      breathCycles: 0,
+      lastCycleIdx: -1,
+      lastPhaseIdx: -1,
+      sprintDays: 7,
+      pinnedWoopId: null,
+      woopDeck: [],
+      logs: [],
+      logStars: 3,
+      logChannel: '呼吸節律',
+      logDistract: '順暢無中斷',
+      nightCfg: {
+        offloaded: false,
+        calmText: '不必強求看見任何畫面，單純感受枕頭與床墊從頭到腳跟穩穩承托住身體的重力與微暖溫度；今日一切事務已留在臥室門外，此刻的我只需要安心休息。'
+      },
+      // Singleton Web Audio Engine
+      audioCtx: null,
+      masterGain: null,
+      rainNode: null,
+      rainGain: null,
+      beatGain: null,
+      oscL: null,
+      oscR: null,
+      voiceGain: null,
+      localAudioUrl: null,
+      localAudioEl: null,
+      localAudioBound: false,
+      previewPlaying: false,
+      nightFadeTimeout: null,
+      night45Timer: null
+    };
+
+    function k(name) {
+      return `sh_v2_${state.profile}_${name}`;
+    }
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      loadProfileData();
+      applyThemeAndPathway();
+      evaluateGate();
+      updateClockDisplay();
+      updateSliders();
+      loadLinterDemo('good');
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (document.body.classList.contains('blackout')) exitBlackout();
+          else closeDrawer();
+        }
+      });
+    }
+
+    function loadProfileData() {
+      try {
+        const prefs = JSON.parse(localStorage.getItem(k('prefs')) || '{}');
+        if (prefs.mode) state.mode = prefs.mode;
+        if (typeof prefs.nightLuma === 'number') state.nightLuma = prefs.nightLuma;
+        if (typeof prefs.spotifyCoexist === 'boolean') state.spotifyCoexist = prefs.spotifyCoexist;
+        if (prefs.pathway) state.pathway = prefs.pathway;
+        if (prefs.weekStage) state.weekStage = prefs.weekStage;
+        state.pinnedWoopId = prefs.pinnedWoopId || null;
+
+        document.getElementById('pathway-select').value = state.pathway;
+        document.getElementById('week-select').value = state.weekStage;
+        document.body.setAttribute('data-theme', state.mode);
+        document.getElementById('mode-day-btn').classList.toggle('active', state.mode === 'day');
+        document.getElementById('mode-night-btn').classList.toggle('active', state.mode === 'night');
+        applyNightLumaUI(state.nightLuma);
+        applySpotifyCoexistUI();
+
+        const savedWoop = JSON.parse(localStorage.getItem(k('woop')) || 'null');
+        if (Array.isArray(savedWoop) && savedWoop.length > 0) {
+          state.woopDeck = savedWoop;
+        } else {
+          restoreDefaultWoop(true);
+        }
+
+        const savedNight = JSON.parse(localStorage.getItem(k('night')) || 'null');
+        if (savedNight) state.nightCfg = savedNight;
+        document.getElementById('stage-night-offload').checked = !!state.nightCfg.offloaded;
+        document.getElementById('stage-night-editor').value = state.nightCfg.calmText || '';
+
+        const savedLogs = JSON.parse(localStorage.getItem(k('logs')) || '[]');
+        state.logs = Array.isArray(savedLogs) ? savedLogs : [];
+      } catch (e) {
+        restoreDefaultWoop(true);
+        state.logs = [];
+      }
+      renderWoopDeck();
+      syncStageFocusCard();
+      renderLogs();
+    }
+
+    function savePrefs() {
+      localStorage.setItem(k('prefs'), JSON.stringify({
+        mode: state.mode,
+        nightLuma: state.nightLuma,
+        spotifyCoexist: state.spotifyCoexist,
+        pathway: state.pathway,
+        weekStage: state.weekStage,
+        pinnedWoopId: state.pinnedWoopId
+      }));
+    }
+
+    function applySpotifyCoexistUI() {
+      const on = state.spotifyCoexist;
+      const btn = document.getElementById('spotify-coexist-btn');
+      const banner = document.getElementById('spotify-coexist-banner');
+      if (btn) {
+        btn.classList.toggle('demo-on', on);
+        btn.textContent = on ? '🎧 Spotify 共存中' : '🎧 Spotify 共存';
+      }
+      if (banner) banner.classList.toggle('hidden', !on);
+      if (on) {
+        if (state.audioCtx && state.audioCtx.state === 'running') {
+          try { state.audioCtx.suspend(); } catch (e) {}
+        }
+        if (state.localAudioEl) try { state.localAudioEl.pause(); } catch (e) {}
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function toggleSpotifyCoexist() {
+      state.spotifyCoexist = !state.spotifyCoexist;
+      applySpotifyCoexistUI();
+      savePrefs();
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      if (state.wakeLockSentinel) {
+        try { state.wakeLockSentinel.release(); } catch (e) {}
+        state.wakeLockSentinel = null;
+      }
+    }
+
+    function applyNightLumaUI(val) {
+      const clamped = Math.min(100, Math.max(20, Number(val) || 78));
+      state.nightLuma = clamped;
+      document.body.style.setProperty('--night-luma', (clamped / 100).toFixed(2));
+      const slider = document.getElementById('night-luma-slider');
+      const readout = document.getElementById('night-luma-val');
+      if (slider) slider.value = clamped;
+      if (readout) readout.textContent = `${clamped}%`;
+    }
+
+    function setNightLuma(val) {
+      applyNightLumaUI(val);
+      savePrefs();
+    }
+
+    // ==================== PROFILE ISOLATION (PERSONAL vs DEMO) ====================
+    function toggleProfileMode() {
+      if (state.running) pauseSession();
+      state.profile = state.profile === 'personal' ? 'demo' : 'personal';
+      const isDemo = state.profile === 'demo';
+      const btn = document.getElementById('profile-toggle-btn');
+      btn.classList.toggle('demo-on', isDemo);
+      btn.textContent = isDemo ? '🌐 商業展示版（無個資）' : '🔒 個人私密版';
+      document.getElementById('editionSubtitle').textContent = isDemo
+        ? 'COMMERCIAL DEMO EDITION // 去識別化隔離空間（零個資）'
+        : 'PERSONAL ROOT // 預測編碼 × 冷控制 × 100% 離線';
+      loadProfileData();
+      applyThemeAndPathway();
+    }
+
+    // ==================== MODE, PATHWAY, BLACKOUT & DRAWER ====================
+    function setMode(mode) {
+      state.mode = mode;
+      document.body.setAttribute('data-theme', mode);
+      document.getElementById('mode-day-btn').classList.toggle('active', mode === 'day');
+      document.getElementById('mode-night-btn').classList.toggle('active', mode === 'night');
+      applyThemeAndPathway();
+      savePrefs();
+    }
+
+    function setPathway(p) {
+      state.pathway = p;
+      applyThemeAndPathway();
+      savePrefs();
+    }
+
+    function setWeekStage(w) {
+      state.weekStage = w;
+      applyThemeAndPathway();
+      savePrefs();
+    }
+
+    function enterBlackout() { document.body.classList.add('blackout'); }
+    function exitBlackout() { document.body.classList.remove('blackout'); }
+
+    function openDrawer(tabId) {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      if (tabId) switchDrawerTab(tabId);
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+    }
+    function switchDrawerTab(tabId) {
+      document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('active', b.dataset.dpane === tabId));
+      document.querySelectorAll('.dpane').forEach(p => p.classList.toggle('active', p.id === tabId));
+    }
+
+    function applyThemeAndPathway() {
+      const isNight = state.mode === 'night';
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', isNight ? '#000000' : '#f4f3ef');
+      document.getElementById('night-luma-wrap').classList.toggle('hidden', !isNight);
+      document.getElementById('stage-day-focus').classList.toggle('hidden', isNight);
+      document.getElementById('stage-night-focus').classList.toggle('hidden', !isNight);
+      document.getElementById('drawer-manifest-day').classList.toggle('hidden', isNight);
+      document.getElementById('drawer-manifest-night').classList.toggle('hidden', !isNight);
+
+      document.getElementById('focus-kicker').textContent = isNight
+        ? 'NIGHT WIND-DOWN · 30–60s 低喚起安全身分定錨'
+        : "TODAY'S FOCUS · 今日釘選 WOOP 顯化卡";
+
+      document.getElementById('timer-mode-caption').textContent = isNight
+        ? '夜間助眠模式｜暖暗低刺激・嚴格省略 1→5 喚醒鈴（直接自然睡）'
+        : '日間專注模式｜結尾強制執行 1→5 清醒喚醒＋報出眼前顏色';
+
+      document.getElementById('step-c-title').textContent = isNight
+        ? 'C. 低喚起收尾'
+        : (state.weekStage === 'W3_4' ? 'C. 半引導留白' : state.weekStage === 'W5' ? 'C. 全自主預演' : 'C. WOOP 引導');
+      document.getElementById('step-d-title').textContent = isNight ? 'D. 免喚醒入睡' : 'D. 1→5 喚醒';
+
+      const wkLabel = state.weekStage === 'W1_2' ? 'W1–2全引導' : state.weekStage === 'W3_4' ? 'W3–4半引導' : 'W5+全自主';
+      document.getElementById('log-auto-meta').textContent =
+        `${isNight ? '🌙夜間' : '☀️日間'}｜路徑${state.pathway}｜${wkLabel}｜${Math.round(state.durationSec / 60)}分`;
+
+      renderEndingBox();
+      syncStageFocusCard();
+      runInlineLint();
+    }
+
+    function renderEndingBox() {
+      const box = document.getElementById('timer-ending-box');
+      if (state.mode === 'night') {
+        box.innerHTML = `<div class="alert alert-ok" style="margin-bottom:0;"><strong>🌙 夜間結尾規範（免 1→5 喚醒）</strong>結束後自動靜音淡出不響鈴，請直接自然入睡；本練習為睡前交感降溫輔助，不替代失眠認知行為治療（CBT-I）。</div>`;
+      } else {
+        box.innerHTML = `<div class="card-tint" style="font-size:12.5px;"><strong>☀️ 日間強制 1→5 喚醒落地確認：</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;"><label><input type="checkbox" /> 1.動指踩地</label><label><input type="checkbox" /> 2.深吸挺直</label><label><input type="checkbox" /> 3.清晰穩定</label><label><input type="checkbox" /> 4–5.睜眼報出眼前顏色</label></div></div>`;
+      }
+    }
+
+    // ==================== SAFETY GATE ====================
+    function evaluateGate() {
+      const redBoxes = Array.from(document.querySelectorAll('.red-gate-cb'));
+      let anyRed = false;
+      redBoxes.forEach((cb, i) => {
+        const hit = cb.checked;
+        if (hit) anyRed = true;
+        document.getElementById('red-wrap-' + i).classList.toggle('red-hit', hit);
+      });
+
+      state.gateLocked = anyRed;
+      const pill = document.getElementById('top-gate-pill');
+      pill.className = 'pill-btn ' + (anyRed ? 'gate-locked' : 'gate-ok');
+      pill.textContent = anyRed ? '🔴 紅燈鎖定' : '🟢 閘門綠燈';
+
+      document.getElementById('main-locked-banner').classList.toggle('hidden', !anyRed);
+      document.getElementById('drawer-gate-alert').classList.toggle('hidden', !anyRed);
+      document.getElementById('btn-start-session').disabled = anyRed || state.running;
+
+      if (anyRed && state.running) pauseSession();
+
+      const yellowMsgs = [];
+      document.querySelectorAll('.yellow-gate-cb').forEach(cb => {
+        if (cb.checked) yellowMsgs.push(cb.dataset.warn);
+      });
+      state.yellowWarnings = yellowMsgs;
+      const yBox = document.getElementById('yellow-warnings-box');
+      if (yellowMsgs.length > 0) {
+        yBox.classList.remove('hidden');
+        yBox.innerHTML = '<strong>🟡 已啟用個人化生理防護：</strong>' + yellowMsgs.map(m => `• ${m}`).join('<br>');
+      } else {
+        yBox.classList.add('hidden');
+      }
+    }
+
+    // ==================== SINGLETON WEB AUDIO ENGINE + 3-BAND STUDIO EQ ====================
+    function ensureAudioEngine() {
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        state.audioCtx = new AC();
+        const now = state.audioCtx.currentTime;
+
+        state.masterGain = state.audioCtx.createGain();
+        state.masterGain.gain.setValueAtTime(1.0, now);
+        state.masterGain.connect(state.audioCtx.destination);
+
+        // Voice Bus
+        state.voiceGain = state.audioCtx.createGain();
+        state.voiceGain.gain.setValueAtTime(Number(document.getElementById('voice-vol').value) / 100, now);
+        state.voiceGain.connect(state.masterGain);
+
+        // A9 Warm Rain / Filtered Pink Noise Bus
+        const bufSize = state.audioCtx.sampleRate * 4;
+        const buf = state.audioCtx.createBuffer(1, bufSize, state.audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          data[i] = (b0 + b1 + b2) * 0.16;
+        }
+        state.rainNode = state.audioCtx.createBufferSource();
+        state.rainNode.buffer = buf;
+        state.rainNode.loop = true;
+        const rainFlt = state.audioCtx.createBiquadFilter();
+        rainFlt.type = 'lowpass';
+        rainFlt.frequency.setValueAtTime(680, now);
+        state.rainGain = state.audioCtx.createGain();
+        state.rainGain.gain.setValueAtTime(0.0001, now);
+        state.rainNode.connect(rainFlt);
+        rainFlt.connect(state.rainGain);
+        state.rainGain.connect(state.masterGain);
+        state.rainNode.start();
+
+        // Optional Binaural Ambient Bed (Starts at 0 gain)
+        const merger = state.audioCtx.createChannelMerger(2);
+        state.oscL = state.audioCtx.createOscillator();
+        state.oscR = state.audioCtx.createOscillator();
+        state.oscL.type = 'sine';
+        state.oscR.type = 'sine';
+        const c = Number(document.getElementById('carrier-freq').value);
+        const hz = Number(document.getElementById('beat-hz').value) / 10;
+        state.oscL.frequency.setValueAtTime(c, now);
+        state.oscR.frequency.setValueAtTime(c + hz, now);
+        state.beatGain = state.audioCtx.createGain();
+        state.beatGain.gain.setValueAtTime(0.0001, now);
+        state.oscL.connect(merger, 0, 0);
+        state.oscR.connect(merger, 0, 1);
+        merger.connect(state.beatGain);
+        state.beatGain.connect(state.masterGain);
+        state.oscL.start();
+        state.oscR.start();
+      }
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+      return state.audioCtx;
+    }
+
+    function applyLiveAudioGains(active) {
+      if (!state.audioCtx) return;
+      const now = state.audioCtx.currentTime;
+      const rainTarget = active ? (Number(document.getElementById('rain-vol').value) / 100) * 0.42 : 0.0001;
+      const beatTarget = active ? (Number(document.getElementById('beat-vol').value) / 100) * 0.25 : 0.0001;
+      state.rainGain.gain.setTargetAtTime(Math.max(0.0001, rainTarget), now, active ? 0.6 : 0.35);
+      state.beatGain.gain.setTargetAtTime(Math.max(0.0001, beatTarget), now, active ? 0.6 : 0.35);
+    }
+
+    function onRainVolChange(v) {
+      document.getElementById('rain-vol-val').textContent = `${v}%`;
+      if (state.running && state.audioCtx) {
+        state.rainGain.gain.setTargetAtTime(Math.max(0.0001, (Number(v) / 100) * 0.42), state.audioCtx.currentTime, 0.12);
+      }
+    }
+
+    function onVoiceVolChange(v) {
+      document.getElementById('voice-vol-val').textContent = `${v}%`;
+      const vol = Number(v) / 100;
+      if (state.audioCtx && state.voiceGain) {
+        state.voiceGain.gain.setTargetAtTime(vol, state.audioCtx.currentTime, 0.12);
+      }
+      if (state.localAudioEl && !state.localAudioBound) state.localAudioEl.volume = vol;
+    }
+
+    function onVoiceSpeedChange(v) {
+      const rate = Number(v) / 100;
+      document.getElementById('voice-speed-val').textContent = `${rate.toFixed(2)}x`;
+      if (state.localAudioEl) {
+        state.localAudioEl.preservesPitch = true;
+        state.localAudioEl.playbackRate = rate;
+      }
+    }
+
+    function onBeatVolChange(v) {
+      document.getElementById('beat-vol-val').textContent = `${v}%`;
+      document.getElementById('beat-vol-summary').textContent = `${v}%`;
+      if (state.running && state.audioCtx) {
+        state.beatGain.gain.setTargetAtTime(Math.max(0.0001, (Number(v) / 100) * 0.25), state.audioCtx.currentTime, 0.12);
+      }
+    }
+
+    function onBeatFreqChange() {
+      const c = Number(document.getElementById('carrier-freq').value);
+      const hz = Number(document.getElementById('beat-hz').value) / 10;
+      document.getElementById('carrier-val').textContent = `${c} Hz`;
+      document.getElementById('beat-hz-val').textContent = `${hz.toFixed(1)} Hz`;
+      if (state.audioCtx && state.oscL && state.oscR) {
+        const now = state.audioCtx.currentTime;
+        state.oscL.frequency.setTargetAtTime(c, now, 0.25);
+        state.oscR.frequency.setTargetAtTime(c + hz, now, 0.25);
+      }
+    }
+
+    function resetAudioDefaults() {
+      document.getElementById('rain-vol').value = 24; onRainVolChange(24);
+      document.getElementById('voice-vol').value = 80; onVoiceVolChange(80);
+      document.getElementById('voice-speed').value = 100; onVoiceSpeedChange(100);
+      document.getElementById('beat-vol').value = 0; onBeatVolChange(0);
+      document.getElementById('carrier-freq').value = 174;
+      document.getElementById('beat-hz').value = 60;
+      onBeatFreqChange();
+    }
+
+    function loadLocalAudioFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      clearLocalAudio();
+      state.localAudioUrl = URL.createObjectURL(file);
+      const el = new Audio(state.localAudioUrl);
+      el.preservesPitch = true;
+      el.playbackRate = Number(document.getElementById('voice-speed').value) / 100;
+      state.localAudioEl = el;
+      state.localAudioBound = false;
+      document.getElementById('loaded-audio-name').textContent = file.name;
+      document.getElementById('btn-preview-audio').disabled = false;
+      document.getElementById('btn-clear-audio').classList.remove('hidden');
+    }
+
+    function bindStudioEQIfNeeded() {
+      if (!state.localAudioEl || state.localAudioBound) return;
+      const ctx = ensureAudioEngine();
+      if (!ctx) return;
+      try {
+        const src = ctx.createMediaElementSource(state.localAudioEl);
+        const warmLow = ctx.createBiquadFilter();
+        warmLow.type = 'lowshelf'; warmLow.frequency.value = 180; warmLow.gain.value = 1.5;
+        const deEss = ctx.createBiquadFilter();
+        deEss.type = 'peaking'; deEss.frequency.value = 3400; deEss.Q.value = 1.4; deEss.gain.value = -1.5;
+        const airHigh = ctx.createBiquadFilter();
+        airHigh.type = 'highshelf'; airHigh.frequency.value = 8500; airHigh.gain.value = 2.0;
+
+        src.connect(warmLow);
+        warmLow.connect(deEss);
+        deEss.connect(airHigh);
+        airHigh.connect(state.voiceGain);
+        state.localAudioBound = true;
+      } catch (e) {
+        state.localAudioEl.volume = Number(document.getElementById('voice-vol').value) / 100;
+      }
+    }
+
+    function togglePreviewAudio() {
+      if (!state.localAudioEl) return;
+      const btn = document.getElementById('btn-preview-audio');
+      if (state.previewPlaying) {
+        state.localAudioEl.pause();
+        state.localAudioEl.currentTime = 0;
+        state.previewPlaying = false;
+        btn.textContent = '試聽';
+      } else {
+        bindStudioEQIfNeeded();
+        state.localAudioEl.currentTime = 0;
+        state.localAudioEl.play().catch(() => {});
+        state.previewPlaying = true;
+        btn.textContent = '停止';
+        state.localAudioEl.onended = () => { state.previewPlaying = false; btn.textContent = '試聽'; };
+      }
+    }
+
+    function clearLocalAudio() {
+      if (state.localAudioEl) {
+        try { state.localAudioEl.pause(); } catch (e) {}
+      }
+      if (state.localAudioUrl) URL.revokeObjectURL(state.localAudioUrl);
+      state.localAudioUrl = null;
+      state.localAudioEl = null;
+      state.localAudioBound = false;
+      state.previewPlaying = false;
+      document.getElementById('loaded-audio-name').textContent = '未掛載本機 MP3（預設柔和磬音）';
+      document.getElementById('btn-preview-audio').disabled = true;
+      document.getElementById('btn-preview-audio').textContent = '試聽';
+      document.getElementById('btn-clear-audio').classList.add('hidden');
+      document.getElementById('local-audio-file').value = '';
+    }
+
+    function playGentleChime(fadeIn5s) {
+      if (state.spotifyCoexist) return;
+      const ctx = ensureAudioEngine();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [220, 330].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        const peak = i === 0 ? 0.08 : 0.04;
+        g.gain.setValueAtTime(0.0001, now);
+        if (fadeIn5s) {
+          g.gain.exponentialRampToValueAtTime(peak, now + 5.0);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 7.5);
+          osc.start(now); osc.stop(now + 7.6);
+        } else {
+          g.gain.exponentialRampToValueAtTime(peak * 0.7, now + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+          osc.start(now); osc.stop(now + 2.4);
+        }
+        osc.connect(g);
+        g.connect(state.masterGain);
+      });
+    }
+
+    function speakSoftly(text) {
+      if (state.spotifyCoexist) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-TW'; u.rate = 0.78; u.pitch = 0.92;
+        u.volume = Number(document.getElementById('voice-vol').value) / 100;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // ==================== 0.1Hz BREATHING ORB & 4-PHASE TIMER ====================
+    function selectDuration(sec, btn) {
+      if (state.running) return;
+      state.durationSec = sec;
+      state.remainingSec = sec;
+      state.paused = false;
+      state.breathStartMs = 0;
+      state.breathCycles = 0;
+      state.lastCycleIdx = -1;
+      state.lastPhaseIdx = -1;
+      document.getElementById('orb-wave').style.transform = 'scale(0.86)';
+      document.getElementById('orb-phase-label').textContent = '準備就緒';
+      document.getElementById('orb-sec').textContent = '4–6 呼吸';
+      document.getElementById('breath-cycle-badge').textContent = '已完成 0 循環';
+      document.getElementById('progress-fill').style.width = '0%';
+      document.querySelectorAll('[data-dur]').forEach(el => el.classList.remove('selected'));
+      btn.classList.add('selected');
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById('step-chip-' + i);
+        el.classList.toggle('current', i === 0);
+        el.classList.remove('done');
+      }
+      updateClockDisplay();
+      applyThemeAndPathway();
+    }
+
+    function updateClockDisplay() {
+      const m = Math.floor(state.remainingSec / 60);
+      const s = state.remainingSec % 60;
+      document.getElementById('main-clock').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const pct = state.durationSec > 0 ? ((state.durationSec - state.remainingSec) / state.durationSec) * 100 : 0;
+      document.getElementById('progress-fill').style.width = `${Math.min(100, Math.max(0, pct)).toFixed(1)}%`;
+    }
+
+    function getPhaseSplit() {
+      const T = state.durationSec;
+      const a = Math.max(8, Math.round(T * 0.25));
+      const b = Math.max(8, Math.round(T * 0.20));
+      const d = state.mode === 'night' ? Math.max(6, Math.round(T * 0.10)) : Math.max(8, Math.round(T * 0.15));
+      const c = Math.max(8, T - a - b - d);
+      return [a, b, c, d];
+    }
+
+    function startSession() {
+      if (state.gateLocked) { openDrawer('pane-gate'); return; }
+      if (state.remainingSec <= 0) {
+        state.remainingSec = state.durationSec;
+        state.breathStartMs = 0;
+      }
+      if (state.remainingSec === state.durationSec) {
+        for (let i = 0; i < 4; i++) {
+          const el = document.getElementById('step-chip-' + i);
+          el.classList.toggle('current', i === 0);
+          el.classList.remove('done');
+        }
+      }
+      state.running = true;
+      state.paused = false;
+      state.lastPhaseIdx = -1;
+      document.getElementById('btn-start-session').disabled = true;
+      document.getElementById('btn-pause-session').disabled = false;
+      requestWakeLock();
+
+      if (!state.spotifyCoexist) {
+        ensureAudioEngine();
+        applyLiveAudioGains(true);
+
+        if (state.localAudioEl) {
+          bindStudioEQIfNeeded();
+          state.localAudioEl.play().catch(() => {});
+          if ('mediaSession' in navigator) {
+            try {
+              navigator.mediaSession.metadata = new MediaMetadata({
+                title: state.mode === 'night' ? '靜觀引導儀｜夜間助眠' : '靜觀引導儀｜日間專注',
+                artist: 'QUIET CLARITY v2.2'
+              });
+            } catch (e) {}
+          }
+        }
+      }
+
+      clearTimeout(state.nightFadeTimeout);
+      if (state.mode === 'night') {
+        const fadeMin = Number(document.getElementById('night-fade-min').value) || 20;
+        state.nightFadeTimeout = setTimeout(() => {
+          if (state.audioCtx && state.masterGain) {
+            state.masterGain.gain.setTargetAtTime(0.0001, state.audioCtx.currentTime, 8.0);
+          }
+        }, fadeMin * 60 * 1000);
+      }
+
+      if (!state.breathStartMs) {
+        state.breathStartMs = performance.now();
+        state.breathCycles = 0;
+        state.lastCycleIdx = -1;
+      }
+      startBreathAnimation();
+      tickTimer();
+      state.timerInterval = setInterval(tickTimer, 1000);
+    }
+
+    function pauseSession() {
+      state.running = false;
+      state.paused = true;
+      releaseWakeLock();
+      clearInterval(state.timerInterval);
+      clearTimeout(state.nightFadeTimeout);
+      cancelAnimationFrame(state.breathRaf);
+      applyLiveAudioGains(false);
+      if (state.localAudioEl) try { state.localAudioEl.pause(); } catch (e) {}
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('btn-start-session').disabled = state.gateLocked;
+      document.getElementById('btn-pause-session').disabled = true;
+    }
+
+    function emergencyExit() {
+      exitBlackout();
+      pauseSession();
+      state.remainingSec = state.durationSec;
+      state.breathStartMs = 0;
+      state.breathCycles = 0;
+      state.lastCycleIdx = -1;
+      updateClockDisplay();
+      document.getElementById('orb-wave').style.transform = 'scale(0.86)';
+      document.getElementById('orb-phase-label').textContent = '已安全接地';
+      document.getElementById('orb-sec').textContent = '清醒';
+      document.getElementById('breath-cycle-badge').textContent = '已完成 0 循環';
+      document.getElementById('live-teleprompter').innerHTML =
+        '<strong style="color:var(--danger);">🛑 已啟動緊急接地退出：</strong><br>1. 立刻睜眼看明亮處，雙腳用力踩實地板。<br>2. 雙手觸碰冰涼桌面或冷水洗臉，報出眼前三樣物品顏色。<br>3. 若持續數十分鐘解離失真、恐慌或暈眩未退，請停止練習並聯絡專業醫療人員。';
+    }
+
+    function startBreathAnimation() {
+      const useSigh = document.getElementById('opt-sigh-warmup').checked;
+      function frame(now) {
+        if (!state.running) return;
+        const elapsedSec = (now - state.breathStartMs) / 1000;
+        const cycleDur = 10.0; // Strictly 0.1 Hz (ZERO >= 3 Hz flicker)
+        const cycIdx = Math.floor(elapsedSec / cycleDur);
+        const pos = elapsedSec % cycleDur;
+
+        if (cycIdx !== state.lastCycleIdx) {
+          state.lastCycleIdx = cycIdx;
+          state.breathCycles = cycIdx;
+          document.getElementById('breath-cycle-badge').textContent = `已完成 ${cycIdx} 循環`;
+        }
+
+        const isSigh = useSigh && cycIdx < 3;
+        let scale = 0.86, label = '', secText = '';
+        if (isSigh) {
+          if (pos < 2.2) {
+            const p = pos / 2.2;
+            scale = 0.86 + 0.34 * (0.5 - 0.5 * Math.cos(Math.PI * p));
+            label = '生理嘆息・吸'; secText = (2.2 - pos).toFixed(1) + 's';
+          } else if (pos < 3.2) {
+            const p = (pos - 2.2) / 1.0;
+            scale = 1.20 + 0.12 * (0.5 - 0.5 * Math.cos(Math.PI * p));
+            label = '補吸一口'; secText = (3.2 - pos).toFixed(1) + 's';
+          } else {
+            const p = (pos - 3.2) / 6.8;
+            scale = 1.32 - 0.46 * (0.5 - 0.5 * Math.cos(Math.PI * p));
+            label = '經口緩慢長吐'; secText = Math.ceil(10.0 - pos) + 's';
+          }
+        } else {
+          if (pos < 4.0) {
+            const p = pos / 4.0;
+            scale = 0.86 + 0.44 * (0.5 - 0.5 * Math.cos(Math.PI * p));
+            label = '鼻輕吸氣'; secText = Math.ceil(4.0 - pos) + 's';
+          } else {
+            const p = (pos - 4.0) / 6.0;
+            scale = 1.30 - 0.44 * (0.5 - 0.5 * Math.cos(Math.PI * p));
+            label = '平緩長吐'; secText = Math.ceil(10.0 - pos) + 's';
+          }
+        }
+        document.getElementById('orb-wave').style.transform = `scale(${scale.toFixed(3)})`;
+        document.getElementById('orb-phase-label').textContent = label;
+        document.getElementById('orb-sec').textContent = secText;
+        state.breathRaf = requestAnimationFrame(frame);
+      }
+      state.breathRaf = requestAnimationFrame(frame);
+    }
+
+    function tickTimer() {
+      if (!state.running) return;
+      const elapsed = state.durationSec - state.remainingSec;
+      const [a, b, c] = getPhaseSplit();
+      let phaseIdx = 0;
+      if (elapsed >= a + b + c) phaseIdx = 3;
+      else if (elapsed >= a + b) phaseIdx = 2;
+      else if (elapsed >= a) phaseIdx = 1;
+
+      if (phaseIdx !== state.lastPhaseIdx) {
+        state.lastPhaseIdx = phaseIdx;
+        onPhaseEnter(phaseIdx);
+      }
+
+      if (state.remainingSec <= 0) {
+        finishSession();
+        return;
+      }
+      state.remainingSec -= 1;
+      updateClockDisplay();
+    }
+
+    function onPhaseEnter(idx) {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById('step-chip-' + i);
+        el.classList.toggle('current', i === idx);
+        el.classList.toggle('done', i < idx);
+      }
+
+      const useChime = document.getElementById('opt-chime-sound').checked;
+      if (useChime && idx > 0) {
+        if (idx === 3 && state.mode === 'night') {
+          // Night mode strictly omits waking bells
+        } else if (idx === 3 && state.mode === 'day') {
+          playGentleChime(true);
+        } else {
+          playGentleChime(false);
+        }
+      }
+
+      document.getElementById('live-teleprompter').innerHTML = getScriptForPhase(idx);
+      if (!state.localAudioEl && document.getElementById('opt-tts-voice').checked && 'speechSynthesis' in window) {
+        speakSoftly(document.getElementById('live-teleprompter').innerText);
+      }
+    }
+
+    function getScriptForPhase(idx) {
+      const isNight = state.mode === 'night';
+      const p = state.pathway;
+      const warnHtml = state.yellowWarnings.length
+        ? `<div style="margin-top:6px;font-size:12px;color:var(--warn);">⚠ ${state.yellowWarnings[0]}</div>` : '';
+
+      if (idx === 0) {
+        const cue = p === 'C'
+          ? '雙腳踩實地板、保持開眼微焦定點，感受身體安穩接地。'
+          : (p === 'B' ? '坐姿挺直（完全無須強求畫面），感受椅背與呼吸節奏。' : '輕鬆合上雙眼，跟隨 0.1 Hz 慢波鼻吸 4 秒、緩吐 6 秒。');
+        return `<strong>【階段 A｜誘導與卸載監考官】</strong><br>「${cue}負責打分數的監考官暫時下班；分心或懷疑只是提醒我再長吐一口氣的訊號。任何緊急聲響出現時，我隨時恢復全面清醒。」${warnHtml}`;
+      }
+      if (idx === 1) {
+        return isNight
+          ? `<strong>【階段 B｜10→1 夜間慢速沉降】</strong><br>「隨 6 秒長吐氣從 10 數到 1：頭顱重量交給枕頭、牙齒微鬆兩毫米、雙肩沉進床墊，外在雜音退成遠處安全背景。」`
+          : `<strong>【階段 B｜5→1 清醒收斂下行】</strong><br>「隨吐氣從 5 數到 1：把還沒輪到處理的雜事收進桌角外『暫存托盤』；額頭微涼清晰，注意力聚攏到第一步。」`;
+      }
+      if (idx === 2) {
+        if (isNight) {
+          return `<strong>【階段 C｜30–60 秒低喚起平靜身分定錨】</strong><br>「${escapeHtml(state.nightCfg.calmText)}」`;
+        }
+        const scriptTxt = document.getElementById('stage-script-editor').value.trim();
+        const prefix = state.weekStage === 'W3_4'
+          ? '【W3–4 半引導純靜音留白】請自主默演 3 遍下方 If–Then 過程模擬：'
+          : state.weekStage === 'W5'
+          ? '【W5+ 全自主預演】脫離外在指令，自主完成 3 遍體感彩排：'
+          : '【W1–2 全引導】以第一人稱現在式平穩彩排 3 遍：';
+        return `<strong>【階段 C｜WOOP 過程模擬視窗】</strong><br>${prefix}<br><div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--bg-surface);border:1px solid var(--border-hairline);">${escapeHtml(scriptTxt)}</div>`;
+      }
+      if (isNight) {
+        return `<strong>【階段 D｜夜間特例：省略 1→5 喚醒】</strong><br>「未來 14 晚關燈碰枕頭吐氣三次即展開沉靜（遇緊急聲響立刻清醒）。現在不數數喚醒，讓呼吸越來越輕，安心睡去……」`;
+      }
+      return `<strong>【階段 D｜強制 1→5 清醒喚醒（不可省略）】</strong><br>「<strong>1</strong> 動指踩地 → <strong>2</strong> 深吸清新空氣背脊拉直 → <strong>3</strong> 頭腦清亮穩定 → <strong>4</strong> 準備睜眼 → <strong>5</strong> 睜開眼睛！說出眼前一個物品顏色，立刻展開第一步！」`;
+    }
+
+    function finishSession() {
+      pauseSession();
+      document.getElementById('step-chip-3').classList.add('done');
+      document.getElementById('orb-phase-label').textContent = state.mode === 'night' ? '安心入睡' : '1→5 清醒';
+      document.getElementById('orb-sec').textContent = '完成';
+      if (state.mode === 'day' && document.getElementById('opt-chime-sound').checked) {
+        playGentleChime(true);
+      }
+    }
+
+    // ==================== MANIFESTATION DECK & NIGHT SYNC ====================
+    function setSprintDays(days) {
+      state.sprintDays = days;
+      document.getElementById('sprint-7-btn').classList.toggle('selected', days === 7);
+      document.getElementById('sprint-14-btn').classList.toggle('selected', days === 14);
+    }
+
+    function restoreDefaultWoop(silent) {
+      const now = Date.now();
+      state.woopDeck = state.profile === 'demo'
+        ? [
+            {
+              id: 'w_demo_pub_1',
+              w: '未來 7 天完成每日首個 25 分鐘零切換專注工作段',
+              days: 7,
+              createdAt: now,
+              o1: '中午前核心檔案穩定推進，胸口輕鬆踏實',
+              o2: '打開空白頁想滑手機｜物理斷線：手機置於視線外充電',
+              p: '未來 7 天上午當我坐上書桌按下 25 分鐘計時器、感到猶豫時，我立刻長吐氣 6 秒下沉雙肩，10 秒內敲出前 3 行草稿；鈴響自動解除，遇緊急聲響即刻清醒。'
+            }
+          ]
+        : [
+            {
+              id: 'w_pers_1',
+              w: '未來 7 天每日上午完成首個 25 分鐘核心專案深度推進',
+              days: 7,
+              createdAt: now,
+              o1: '中午前關鍵草稿推進兩頁，心智清明從容',
+              o2: '面對難題微煩想切分頁｜物理斷線：手機放他室、關閉即時通訊',
+              p: '未來 7 天上午當我坐上書桌按下 25 分鐘計時器、感到抗拒時，我立刻吐氣 6 秒下沉雙肩，10 秒內敲出前 3 行草稿；鈴響自動解除，遇緊急聲響即刻清醒。'
+            },
+            {
+              id: 'w_pers_2',
+              w: '未來 14 天高壓匯報或關鍵對話前 30 秒穩住語速與節奏',
+              days: 14,
+              createdAt: now,
+              o1: '聲音低沉流暢，把緊張能量轉為清晰傳達力道',
+              o2: '心跳加快時監考官擔心講錯｜物理線索：講稿首行大字寫「先吐氣」',
+              p: '未來 14 天當我握住會議門把或打開鏡頭感到心跳加速，代表身體正調度專注能量；我立刻吐氣 6 秒踩穩雙腳，用慢兩拍的語速講出第一句；結束即恢復輕鬆態。'
+            }
+          ];
+      state.pinnedWoopId = state.woopDeck[0].id;
+      if (!silent) {
+        localStorage.setItem(k('woop'), JSON.stringify(state.woopDeck));
+        savePrefs();
+        renderWoopDeck();
+        syncStageFocusCard();
+      }
+    }
+
+    function getPinnedWoop() {
+      return state.woopDeck.find(x => x.id === state.pinnedWoopId) || state.woopDeck[0] || null;
+    }
+
+    function calcRemainingDays(card) {
+      return card.days - Math.floor((Date.now() - card.createdAt) / (24 * 3600 * 1000));
+    }
+
+    function syncStageFocusCard() {
+      const pinned = getPinnedWoop();
+      const meta = document.getElementById('stage-woop-meta');
+      const ed = document.getElementById('stage-script-editor');
+      if (pinned) {
+        const rem = calcRemainingDays(pinned);
+        meta.innerHTML = `<span class="badge badge-accent">${pinned.days}天波段・剩 ${Math.max(0, rem)} 天</span><strong style="font-size:13.5px;">W：${escapeHtml(pinned.w)}</strong><div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">O 阻礙與斷線：${escapeHtml(pinned.o2)}</div>`;
+        ed.value = pinned.p;
+      } else {
+        meta.innerHTML = `<span class="badge">尚未建立顯化卡，請點右上「管理／切換清單」新增</span>`;
+        ed.value = '';
+      }
+      runInlineLint();
+    }
+
+    function onStageScriptEdit() {
+      const pinned = getPinnedWoop();
+      if (pinned) {
+        pinned.p = document.getElementById('stage-script-editor').value;
+        localStorage.setItem(k('woop'), JSON.stringify(state.woopDeck));
+        renderWoopDeck();
+      }
+      runInlineLint();
+    }
+
+    function addWoopCard() {
+      const w = document.getElementById('woop-w').value.trim();
+      const o1 = document.getElementById('woop-o1').value.trim();
+      const o2 = document.getElementById('woop-o2').value.trim();
+      const p = document.getElementById('woop-p').value.trim();
+      const fb = document.getElementById('woop-lint-feedback');
+
+      if (!w || !o1 || !o2 || !p) {
+        fb.className = 'alert alert-danger';
+        fb.textContent = '請完整填寫 W、O（結果）、O（阻礙與斷線）與 P（If-Then 過程模擬）。';
+        fb.classList.remove('hidden');
+        return;
+      }
+      const issues = lintText(`${w} ${o1} ${o2} ${p}`, true);
+      const fatal = issues.filter(i => i.level === 'err');
+      if (fatal.length > 0) {
+        fb.className = 'alert alert-danger';
+        fb.innerHTML = '<strong>⛔ Linter 攔截紅線：</strong>' + fatal.map(f => f.msg).join('；');
+        fb.classList.remove('hidden');
+        return;
+      }
+      fb.classList.add('hidden');
+      const item = { id: 'w_' + Date.now(), w, days: state.sprintDays, createdAt: Date.now(), o1, o2, p };
+      state.woopDeck.unshift(item);
+      state.pinnedWoopId = item.id;
+      localStorage.setItem(k('woop'), JSON.stringify(state.woopDeck));
+      savePrefs();
+      ['woop-w', 'woop-o1', 'woop-o2', 'woop-p'].forEach(id => document.getElementById(id).value = '');
+      renderWoopDeck();
+      syncStageFocusCard();
+    }
+
+    function pinWoop(id) { state.pinnedWoopId = id; savePrefs(); renderWoopDeck(); syncStageFocusCard(); }
+    function renewWoop(id) {
+      const c = state.woopDeck.find(x => x.id === id);
+      if (c) { c.createdAt = Date.now(); localStorage.setItem(k('woop'), JSON.stringify(state.woopDeck)); renderWoopDeck(); syncStageFocusCard(); }
+    }
+    function deleteWoop(id) {
+      state.woopDeck = state.woopDeck.filter(x => x.id !== id);
+      if (state.pinnedWoopId === id) state.pinnedWoopId = state.woopDeck[0] ? state.woopDeck[0].id : null;
+      localStorage.setItem(k('woop'), JSON.stringify(state.woopDeck));
+      savePrefs(); renderWoopDeck(); syncStageFocusCard();
+    }
+
+    function renderWoopDeck() {
+      const box = document.getElementById('woop-deck-list');
+      document.getElementById('woop-count').textContent = state.woopDeck.length;
+      if (!state.woopDeck.length) {
+        box.innerHTML = '<div class="card-tint">尚未建立顯化卡。</div>';
+        return;
+      }
+      box.innerHTML = state.woopDeck.map(card => {
+        const rem = calcRemainingDays(card);
+        const isPinned = card.id === state.pinnedWoopId;
+        return `
+          <div class="manifest-card ${isPinned ? 'pinned' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+              <div>
+                <span class="badge ${rem > 0 ? 'badge-accent' : 'badge-danger'}">${rem > 0 ? `${card.days}天波段・剩 ${rem} 天` : '已期滿・請檢核續約'}</span>
+                ${isPinned ? '<span class="badge badge-warn">📌 主舞台釘選</span>' : ''}
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn btn-sm" onclick="pinWoop('${card.id}')">${isPinned ? '已釘選' : '釘選'}</button>
+                <button type="button" class="btn btn-sm" onclick="renewWoop('${card.id}')">續約</button>
+                <button type="button" class="btn btn-sm" onclick="deleteWoop('${card.id}')">刪</button>
+              </div>
+            </div>
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:3px;">W：${escapeHtml(card.w)}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:3px;">O 阻礙：${escapeHtml(card.o2)}</div>
+            <div style="font-size:12.5px;">P：${escapeHtml(card.p)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function syncNightOffload(checked) {
+      state.nightCfg.offloaded = checked;
+      localStorage.setItem(k('night'), JSON.stringify(state.nightCfg));
+    }
+
+    function applyNightPreset(kind) {
+      const txt = kind === 'A'
+        ? '想像屋內一盞暖橘小夜燈極緩慢地調暗光線，像無波的夜晚港灣；今日任務已圓滿畫下句點，此刻的我是一個安全抵達港灣、準備安睡的休息者。'
+        : '不必強求看見任何畫面，單純感受枕頭與床墊從頭到腳跟穩穩承托住身體的重力與微暖溫度；今日一切事務已留在臥室門外，此刻的我只需要安心休息。';
+      document.getElementById('stage-night-editor').value = txt;
+      onNightScriptEdit();
+    }
+
+    function onNightScriptEdit() {
+      state.nightCfg.calmText = document.getElementById('stage-night-editor').value;
+      localStorage.setItem(k('night'), JSON.stringify(state.nightCfg));
+      runInlineLint();
+    }
+
+    function runNight45sQuick() {
+      clearInterval(state.night45Timer);
+      let rem = 45;
+      const btn = document.getElementById('btn-night-45s');
+      btn.textContent = '🌙 00:45 漸暗中';
+      state.night45Timer = setInterval(() => {
+        rem -= 1;
+        btn.textContent = rem > 0 ? `🌙 00:${String(rem).padStart(2, '0')} 漸暗中` : '🌙 安心沉睡';
+        if (rem <= 0) {
+          clearInterval(state.night45Timer);
+          enterBlackout();
+        }
+      }, 1000);
+    }
+
+    // ==================== SAFE-PROMPT LINTER (INLINE + DRAWER) ====================
+    function lintText(text, isWoopForm) {
+      const issues = [];
+      if (!text.trim()) return [{ level: 'warn', msg: '尚未輸入腳本文字。' }];
+
+      if (/(回到過去|回到童年|歲的時候|前世|前輩子|查明真相|找回遺忘|壓抑的創傷|年齡退行)/.test(text)) {
+        issues.push({ level: 'err', msg: '🔴【鐵律1 記憶回溯紅線】嚴禁年齡退行、前世或找回遺忘創傷（假記憶與記憶硬化風險，Krackow 2025）。' });
+      }
+      if (/(432\s*hz|528\s*hz|dna\s*修復|閾下洗腦|睡夢學習|無痛永久戒|nlp\s*心錨|眼球測謊|靈魂出竅|離開身體|完全無法反抗|永遠控制你|停用處方藥|治癒癌症|取代醫療|取代\s*cbt-i|一次永久根治|強迫他|絕對服從)/i.test(text)) {
+        issues.push({ level: 'err', msg: '🔴【偽科學與倫理紅線】偵測到偽科學包裝、醫療越界、強控他人或深層解離語彙，依紅隊憲章全面封禁。' });
+      }
+      if (/(聽不見外界任何聲音|切斷一切外界感知|完全感覺不到現實)/.test(text)) {
+        issues.push({ level: 'err', msg: '🔴【鐵律2 安全覆寫違規】不可暗示切斷一切現實感知，須保留緊急聲響即時清醒通道。' });
+      }
+      if (state.mode === 'night' && /(明天要|衝刺|KPI|業績|雙百萬|待辦|清單|克服|打敗|賺錢|對帳|報表)/.test(text)) {
+        issues.push({ level: 'warn', msg: '🟡【夜間喚起警報】睡前偵測到任務／業績衝刺字眼，易拉高交感喚起致失眠，請改為低喚起平靜完成感。' });
+      }
+      const negMatches = text.match(/(不要緊張|別緊張|不會痛|不要痛|別滑手機|不要滑手機|不要拖延|別拖延|忘掉焦慮|不要想|絕不失眠|不再焦慮|不准分心|不要再|不能失敗)/g);
+      if (negMatches) {
+        issues.push({ level: 'warn', msg: `🟡【鐵律3 反諷刺否定詞（Wegner 1994）】命中「${[...new Set(negMatches)].join('、')}」，建議改為正向可觀察動作。` });
+      }
+      if (/(永遠有效|一輩子|從今以後永久)/.test(text)) {
+        issues.push({ level: 'warn', msg: '🟡【波段期限（Barnier 1998）】避免無限期承諾，建議改為「未來 7 天或 14 天」到期續約。' });
+      }
+      if (!isWoopForm && !/(緊急|安全|清醒|隨時)/.test(text)) {
+        issues.push({ level: 'warn', msg: '🟡【鐵律2 建議補齊】未見「緊急聲響即刻清醒」安全覆寫條款。' });
+      }
+      if (!isWoopForm && state.mode === 'day' && !/(1\s*到\s*5|1→5|數到\s*5|睜開眼)/.test(text)) {
+        issues.push({ level: 'warn', msg: '🟡【鐵律5 日間喚醒】日間腳本建議附帶「1→5 順數喚醒與報色確認」。' });
+      }
+      if (issues.length === 0) {
+        issues.push({ level: 'ok', msg: '🟢 通過全五條 Safe-Prompt 實證檢測（無回溯、無偽科學、無反諷刺否定詞）。' });
+      }
+      return issues;
+    }
+
+    function runInlineLint() {
+      const txt = state.mode === 'night'
+        ? document.getElementById('stage-night-editor').value
+        : document.getElementById('stage-script-editor').value;
+      const issues = lintText(txt, true);
+      const hasErr = issues.some(i => i.level === 'err');
+      const hasWarn = issues.some(i => i.level === 'warn');
+      const bar = document.getElementById('inline-lint-bar');
+      bar.className = 'lint-bar ' + (hasErr ? 'err' : hasWarn ? 'warn' : 'ok');
+      document.getElementById('inline-lint-text').textContent = issues[0].msg;
+    }
+
+    function runLinterDrawerUI() {
+      const issues = lintText(document.getElementById('linter-input').value, false);
+      document.getElementById('linter-results').innerHTML = issues.map(i => `<div class="linter-item ${i.level}">${i.msg}</div>`).join('');
+    }
+
+    function loadLinterDemo(kind) {
+      const box = document.getElementById('linter-input');
+      box.value = kind === 'bad'
+        ? '現在閉上眼回到童年七歲的時候查明真相，聽不見外界任何聲音。聽這段 528Hz DNA 修復音檔後，我永遠不會痛、不要緊張、不要拖延滑手機，從今以後一輩子自動成功。'
+        : '在未來這 7 天早晨，當我坐上書桌按下計時器時，雙肩自然下沉、吐氣 6 秒，並在 10 秒內把雙手放上文件敲出前 3 行草稿。遇任何緊急聲響我會立刻恢復全面清醒；結束時從 1 數到 5 睜眼報出眼前一個顏色。';
+      runLinterDrawerUI();
+    }
+
+    function autoPatchPrompt() {
+      const box = document.getElementById('linter-input');
+      let t = box.value.trim();
+      if (!/(緊急|安全覆寫)/.test(t)) t += '\n【安全覆寫】任何緊急聲響、警報或安全需要時，我隨時立刻恢復全面清醒。';
+      if (state.mode === 'day' && !/(1\s*到\s*5|1→5|數到\s*5)/.test(t)) t += '\n【1→5 喚醒】結束從 1 數到 5 睜眼，說出眼前一個物品顏色確認清醒。';
+      if (state.mode === 'night' && !/(免喚醒|自然入睡)/.test(t)) t += '\n【夜間免喚醒】本練習為睡前交感降溫輔助（不取代 CBT-I），結束省略喚醒自然入睡。';
+      box.value = t;
+      runLinterDrawerUI();
+    }
+
+    // ==================== 60s 7-COLUMN DUAL-TRACK LOG ====================
+    function setStars(n) {
+      state.logStars = n;
+      document.querySelectorAll('#star-row .star-btn').forEach(b => b.classList.toggle('selected', Number(b.dataset.val) === n));
+    }
+    function pickSingle(btn, group) {
+      btn.parentElement.querySelectorAll('.choice-pill').forEach(p => p.classList.remove('selected'));
+      btn.classList.add('selected');
+      if (group === 'channel') state.logChannel = btn.textContent;
+      if (group === 'distract') state.logDistract = btn.textContent;
+    }
+    function updateSliders() {
+      const pre = Number(document.getElementById('nrs-pre').value);
+      const post = Number(document.getElementById('nrs-post').value);
+      const bpi = Number(document.getElementById('bpi-score').value);
+      const sopa = Number(document.getElementById('sopa-score').value);
+      const d = post - pre;
+      document.getElementById('nrs-pre-val').textContent = `${pre} / 10`;
+      document.getElementById('nrs-post-val').textContent = `${post} / 10`;
+      document.getElementById('bpi-val').textContent = `${bpi} / 10`;
+      document.getElementById('sopa-val').textContent = `${sopa} / 10`;
+      document.getElementById('nrs-delta-badge').textContent = `Δ ${d > 0 ? '+' + d : d}`;
+    }
+    function checkTriage() {
+      const hit = document.getElementById('triage-dissoc').checked || document.getElementById('triage-crisis').checked;
+      document.getElementById('log-triage-alert').classList.toggle('hidden', !hit);
+    }
+
+    function saveLogEntry() {
+      const now = new Date();
+      const ts = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.logs.unshift({
+        id: Date.now(), ts, mode: state.mode, pathway: state.pathway, weekStage: state.weekStage,
+        durationMin: Math.round(state.durationSec / 60),
+        stars: state.logStars, channel: state.logChannel, distract: state.logDistract,
+        note: document.getElementById('log-note').value.trim(),
+        nrsPre: Number(document.getElementById('nrs-pre').value),
+        nrsPost: Number(document.getElementById('nrs-post').value),
+        bpi: Number(document.getElementById('bpi-score').value),
+        sopa: Number(document.getElementById('sopa-score').value),
+        triageFlag: document.getElementById('triage-dissoc').checked || document.getElementById('triage-crisis').checked
+      });
+      localStorage.setItem(k('logs'), JSON.stringify(state.logs));
+      document.getElementById('log-note').value = '';
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const n = state.logs.length;
+      document.getElementById('stat-count').textContent = n;
+      if (n > 0) {
+        document.getElementById('stat-drop').textContent = '-' + (state.logs.reduce((a, x) => a + (x.nrsPre - x.nrsPost), 0) / n).toFixed(1);
+        document.getElementById('stat-stars').textContent = (state.logs.reduce((a, x) => a + x.stars, 0) / n).toFixed(1) + '★';
+      } else {
+        document.getElementById('stat-drop').textContent = '-';
+        document.getElementById('stat-stars').textContent = '-';
+      }
+
+      const tbody = document.getElementById('logs-tbody');
+      tbody.innerHTML = n === 0
+        ? '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">尚無紀錄（個人／展示資料徹底隔離）</td></tr>'
+        : state.logs.slice(0, 14).map(r => `<tr><td class="tabular">${escapeHtml(r.ts)}</td><td>${r.mode === 'night' ? '🌙' : '☀️'}</td><td class="tabular">${r.stars}★</td><td class="tabular">${r.nrsPre}→<b>${r.nrsPost}</b></td><td class="tabular">${r.sopa}</td><td>${escapeHtml(r.channel)}${r.triageFlag ? ' <span class="badge badge-danger">⚠轉介</span>' : ''}</td></tr>`).join('');
+      renderTrendSvg();
+    }
+
+    function renderTrendSvg() {
+      const svg = document.getElementById('trend-svg');
+      const items = [...state.logs].slice(0, 14).reverse();
+      if (!items.length) {
+        svg.innerHTML = '<text x="210" y="62" text-anchor="middle" fill="currentColor" opacity="0.45" font-size="12">寫入第一筆 60 秒紀錄即繪製 NRS 前後趨勢線</text>';
+        return;
+      }
+      const W = 420, H = 115, pad = 20;
+      const dx = items.length === 1 ? 0 : (W - pad * 2) / (items.length - 1);
+      const y = v => H - pad - (v / 10) * (H - pad * 2);
+      let p1 = '', p2 = '', dots = '';
+      items.forEach((it, i) => {
+        const x = items.length === 1 ? W / 2 : pad + i * dx;
+        p1 += `${x},${y(it.nrsPre)} `;
+        p2 += `${x},${y(it.nrsPost)} `;
+        dots += `<circle cx="${x}" cy="${y(it.nrsPre)}" r="3.2" fill="var(--warm)" /><circle cx="${x}" cy="${y(it.nrsPost)}" r="3.8" fill="var(--accent)" />`;
+      });
+      svg.innerHTML = `
+        <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="var(--border-strong)" stroke-width="1" />
+        ${items.length > 1 ? `<polyline fill="none" stroke="var(--warm)" stroke-width="1.8" stroke-dasharray="4 3" points="${p1}" /><polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="${p2}" />` : ''}
+        ${dots}
+        <text x="${pad}" y="13" font-size="10.5" fill="var(--warm)">--- 練習前 NRS</text>
+        <text x="${pad + 88}" y="13" font-size="10.5" fill="var(--accent)">─── 結束後 NRS</text>
+      `;
+    }
+
+    function exportLogs(fmt) {
+      if (!state.logs.length) return;
+      const isCsv = fmt === 'csv';
+      const content = isCsv
+        ? '\uFEFFts,mode,pathway,weekStage,durationMin,stars,channel,distract,note,nrsPre,nrsPost,bpi,sopa,triageFlag\n' +
+          state.logs.map(r => [r.ts, r.mode, r.pathway, r.weekStage, r.durationMin, r.stars, r.channel, r.distract, `"${(r.note || '').replace(/"/g, '""')}"`, r.nrsPre, r.nrsPost, r.bpi, r.sopa, r.triageFlag].join(',')).join('\n')
+        : JSON.stringify(state.logs, null, 2);
+      const blob = new Blob([content], { type: isCsv ? 'text/csv;charset=utf-8' : 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `self-hypnosis-v2-${state.profile}.${isCsv ? 'csv' : 'json'}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function clearAllLogs() {
+      if (!confirm('確定清空目前模式的本機日誌？')) return;
+      state.logs = [];
+      localStorage.removeItem(k('logs'));
+      renderLogs();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { init(); if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); } });
+  </script>
+</body>
+</html>

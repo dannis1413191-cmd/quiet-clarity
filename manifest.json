@@ -1,0 +1,19 @@
+{
+  "name": "靜觀引導儀｜Quiet Clarity",
+  "short_name": "靜觀引導儀",
+  "description": "科學實證自我催眠、0.1 Hz 慢呼吸、WOOP 顯化與夜間純黑助眠離線引導器",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
